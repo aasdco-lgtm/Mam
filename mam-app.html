@@ -288,3 +288,379 @@ tr:last-child td{border-bottom:0}
 <input type="file" id="restoreInput" accept=".json" hidden>
 </body>
 </html>
+
+<script>
+"use strict";
+
+/* پایگاه داده محلی سامانه مام */
+const DB_KEY = "mam_performance_system_v1";
+
+const defaultData = {
+ year: 1405,
+ employees: [],
+ units: [],
+ indicators: [],
+ evaluations: []
+};
+
+let db = loadDB();
+let currentPage = "dashboard";
+let modalSaveHandler = null;
+
+function loadDB(){
+ try{
+  const saved = localStorage.getItem(DB_KEY);
+  if(!saved) return structuredClone(defaultData);
+  const parsed = JSON.parse(saved);
+  return {...structuredClone(defaultData),...parsed};
+ }catch(e){
+  return structuredClone(defaultData);
+ }
+}
+
+function saveDB(){
+ localStorage.setItem(DB_KEY,JSON.stringify(db));
+}
+
+function uid(){
+ return "MAM-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+}
+
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function number(value){
+ const n=Number(value);
+ return Number.isFinite(n)?n:0;
+}
+
+function faNumber(value){
+ return Number(value).toLocaleString("fa-IR");
+}
+
+function getUnit(id){
+ return db.units.find(x=>x.id===id);
+}
+
+function getEmployee(id){
+ return db.employees.find(x=>x.id===id);
+}
+
+function getIndicator(id){
+ return db.indicators.find(x=>x.id===id);
+}
+
+function showPage(page){
+ currentPage=page;
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ const headings={
+  dashboard:"داشبورد مدیریتی",
+  employees:"مدیریت کارکنان",
+  units:"مدیریت واحدهای سازمانی",
+  indicators:"شاخص‌های ارزیابی",
+  evaluations:"ثبت ارزیابی عملکرد",
+  reports:"گزارش‌ها و رتبه‌بندی",
+  settings:"تنظیمات سامانه"
+ };
+ document.getElementById("pageHeading").textContent=headings[page]||"سامانه مام";
+ renderPage();
+}
+
+document.querySelectorAll(".nav button").forEach(button=>{
+ button.addEventListener("click",()=>showPage(button.dataset.page));
+});
+
+function renderPage(){
+ const root=document.getElementById("appContent");
+ const pages={
+  dashboard:renderDashboard,
+  employees:renderEmployees,
+  units:renderUnits,
+  indicators:renderIndicators,
+  evaluations:renderEvaluations,
+  reports:renderReports,
+  settings:renderSettings
+ };
+ root.innerHTML=(pages[currentPage]||renderDashboard)();
+}
+
+function statCard(label,value,description){
+ return `<div class="card">
+  <div class="stat-label">${label}</div>
+  <div class="stat-number">${value}</div>
+  <div class="muted">${description}</div>
+ </div>`;
+}
+
+function renderDashboard(){
+ const totalEmployees=db.employees.length;
+ const totalUnits=db.units.length;
+ const totalIndicators=db.indicators.length;
+ const totalEvaluations=db.evaluations.length;
+ const results=db.evaluations.map(e=>calculateResult(e.id)).filter(x=>x&&x.score!==null);
+ const average=results.length?
+  results.reduce((s,x)=>s+x.score,0)/results.length:0;
+
+ const groups=[
+  {label:"عالی",min:90,max:101,color:"#16a34a"},
+  {label:"خوب",min:75,max:90,color:"#2563eb"},
+  {label:"متوسط",min:60,max:75,color:"#d97706"},
+  {label:"نیازمند بهبود",min:0,max:60,color:"#dc2626"}
+ ];
+
+ const groupHtml=groups.map(g=>{
+  const count=results.filter(x=>x.score>=g.min&&x.score<g.max).length;
+  const percent=results.length?count/results.length*100:0;
+  return `<div style="margin:15px 0">
+   <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+    <span>${g.label}</span><b>${faNumber(count)}</b>
+   </div>
+   <div class="progress"><span style="width:${percent}%;background:${g.color}"></span></div>
+  </div>`;
+ }).join("");
+
+ const recent=db.evaluations.slice(-5).reverse();
+
+ return `
+ <div class="page-title">
+  <div><h1>داشبورد مدیریتی مام</h1>
+  <div class="muted">نمای کلی وضعیت ارزیابی عملکرد سازمان در سال ${faNumber(db.year)}</div></div>
+  <button class="btn" onclick="showPage('evaluations')">+ ثبت ارزیابی جدید</button>
+ </div>
+
+ <div class="notice">
+  اطلاعات این داشبورد از داده‌های ثبت‌شده در همین مرورگر محاسبه می‌شود.
+  برای شروع، ابتدا واحدها، کارکنان و شاخص‌ها را تعریف کنید.
+ </div>
+
+ <div class="cards">
+  ${statCard("تعداد کارکنان",faNumber(totalEmployees),"کارکنان ثبت‌شده")}
+  ${statCard("واحدهای سازمانی",faNumber(totalUnits),"واحدهای تعریف‌شده")}
+  ${statCard("شاخص‌های ارزیابی",faNumber(totalIndicators),"شاخص‌های فعال و ثبت‌شده")}
+  ${statCard("ارزیابی‌های ثبت‌شده",faNumber(totalEvaluations),"کل سوابق ارزیابی")}
+ </div>
+
+ <div class="grid-two">
+  <div class="card">
+   <h3>میانگین امتیاز ارزیابی‌ها</h3>
+   <div class="stat-number">${results.length?faNumber(average.toFixed(2)):"—"}</div>
+   <div class="muted">از ۱۰۰ امتیاز؛ بر اساس ارزیابی‌های دارای داده</div>
+  </div>
+  <div class="card">
+   <h3>توزیع سطوح عملکرد</h3>
+   ${groupHtml}
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>آخرین ارزیابی‌های ثبت‌شده</h3>
+  ${recent.length?`
+   <div class="table-wrap"><table>
+   <thead><tr><th>کارمند</th><th>تاریخ</th><th>امتیاز</th></tr></thead>
+   <tbody>${recent.map(e=>{
+    const emp=getEmployee(e.employeeId);
+    const result=calculateResult(e.id);
+    return `<tr>
+     <td>${esc(emp?.name||"کارمند حذف‌شده")}</td>
+     <td>${esc(e.date||"—")}</td>
+     <td>${result.score===null?"فاقد داده":faNumber(result.score)}</td>
+    </tr>`;
+   }).join("")}</tbody></table></div>`:
+   `<div class="empty">هنوز ارزیابی‌ای ثبت نشده است.</div>`}
+ </div>`;
+}
+
+function renderEmployees(){
+ return `
+ <div class="page-title">
+  <div><h1>مدیریت کارکنان</h1><div class="muted">ثبت و مدیریت اطلاعات کارکنان سازمان</div></div>
+  <button class="btn" onclick="openEmployeeForm()">+ افزودن کارمند</button>
+ </div>
+ <div class="toolbar">
+  <input id="employeeSearch" placeholder="جستجوی نام، کد یا سمت..." oninput="filterEmployees()" style="flex:1;min-width:180px">
+  <select id="employeeUnitFilter" onchange="filterEmployees()">
+   <option value="">همه واحدها</option>
+   ${db.units.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}
+  </select>
+ </div>
+ <div class="table-wrap" id="employeeTable">${employeeTable(db.employees)}</div>`;
+}
+
+function employeeTable(list){
+ if(!list.length)return `<div class="empty">کارمندی ثبت نشده است.</div>`;
+ return `<table><thead><tr>
+ <th>کد پرسنلی</th><th>نام و نام خانوادگی</th><th>واحد</th>
+ <th>سمت</th><th>وضعیت</th><th>عملیات</th>
+ </tr></thead><tbody>${list.map(e=>`
+ <tr>
+  <td>${esc(e.code||"—")}</td>
+  <td>${esc(e.name)}</td>
+  <td>${esc(getUnit(e.unitId)?.name||"—")}</td>
+  <td>${esc(e.position||"—")}</td>
+  <td><span class="badge ${e.active===false?"red":"green"}">${e.active===false?"غیرفعال":"فعال"}</span></td>
+  <td>
+   <button class="btn btn-secondary" onclick="openEmployeeForm('${e.id}')">ویرایش</button>
+   <button class="btn btn-danger" onclick="deleteEmployee('${e.id}')">حذف</button>
+  </td>
+ </tr>`).join("")}</tbody></table>`;
+}
+
+function filterEmployees(){
+ const q=(document.getElementById("employeeSearch")?.value||"").trim().toLowerCase();
+ const unit=document.getElementById("employeeUnitFilter")?.value||"";
+ const list=db.employees.filter(e=>
+  (!q||[e.name,e.code,e.position].some(v=>String(v||"").toLowerCase().includes(q)))&&
+  (!unit||e.unitId===unit)
+ );
+ document.getElementById("employeeTable").innerHTML=employeeTable(list);
+}
+
+function renderUnits(){
+ return `
+ <div class="page-title">
+  <div><h1>واحدهای سازمانی</h1><div class="muted">تعریف ساختار و دسته‌بندی واحدها</div></div>
+  <button class="btn" onclick="openUnitForm()">+ افزودن واحد</button>
+ </div>
+ <div class="table-wrap">
+ <table><thead><tr><th>نام واحد</th><th>نوع واحد</th><th>تعداد کارکنان</th><th>ضریب ویژه</th><th>عملیات</th></tr></thead>
+ <tbody>${db.units.length?db.units.map(u=>`
+ <tr>
+  <td>${esc(u.name)}</td>
+  <td>${esc(u.type||"—")}</td>
+  <td>${faNumber(db.employees.filter(e=>e.unitId===u.id).length)}</td>
+  <td>${esc(u.coefficient??1)}</td>
+  <td>
+   <button class="btn btn-secondary" onclick="openUnitForm('${u.id}')">ویرایش</button>
+   <button class="btn btn-danger" onclick="deleteUnit('${u.id}')">حذف</button>
+  </td>
+ </tr>`).join(""):`<tr><td colspan="5" class="empty">واحدی ثبت نشده است.</td></tr>`}</tbody></table></div>`;
+}
+
+function renderIndicators(){
+ return `
+ <div class="page-title">
+  <div><h1>شاخص‌های ارزیابی</h1><div class="muted">تعریف شاخص، وزن و دامنه امتیاز</div></div>
+  <button class="btn" onclick="openIndicatorForm()">+ افزودن شاخص</button>
+ </div>
+ <div class="notice">
+  وزن شاخص‌ها در این نسخه به‌صورت درصدی ثبت می‌شود.
+  در محاسبه، وزن شاخص‌های دارای داده مجدداً متناسب‌سازی می‌شود.
+ </div>
+ <div class="table-wrap">
+ <table><thead><tr><th>عنوان شاخص</th><th>دسته‌بندی</th><th>وزن (%)</th><th>حداقل</th><th>حداکثر</th><th>عملیات</th></tr></thead>
+ <tbody>${db.indicators.length?db.indicators.map(i=>`
+ <tr>
+  <td>${esc(i.name)}</td>
+  <td>${esc(i.category||"عمومی")}</td>
+  <td>${faNumber(i.weight)}</td>
+  <td>${faNumber(i.min)}</td>
+  <td>${faNumber(i.max)}</td>
+  <td>
+   <button class="btn btn-secondary" onclick="openIndicatorForm('${i.id}')">ویرایش</button>
+   <button class="btn btn-danger" onclick="deleteIndicator('${i.id}')">حذف</button>
+  </td>
+ </tr>`).join(""):`<tr><td colspan="6" class="empty">شاخصی تعریف نشده است.</td></tr>`}</tbody></table></div>`;
+}
+
+function renderEvaluations(){
+ return `
+ <div class="page-title">
+  <div><h1>ارزیابی عملکرد</h1><div class="muted">ثبت امتیازات و مشاهده سوابق ارزیابی</div></div>
+  <button class="btn" onclick="openEvaluationForm()">+ ثبت ارزیابی</button>
+ </div>
+ <div class="table-wrap">
+ <table><thead><tr><th>کارمند</th><th>واحد</th><th>تاریخ</th><th>دوره</th><th>امتیاز نهایی</th><th>عملیات</th></tr></thead>
+ <tbody>${db.evaluations.length?db.evaluations.slice().reverse().map(e=>{
+  const emp=getEmployee(e.employeeId);
+  const result=calculateResult(e.id);
+  return `<tr>
+   <td>${esc(emp?.name||"کارمند حذف‌شده")}</td>
+   <td>${esc(getUnit(emp?.unitId)?.name||"—")}</td>
+   <td>${esc(e.date||"—")}</td>
+   <td>${esc(e.period||"—")}</td>
+   <td>${result.score===null?"فاقد داده":faNumber(result.score)}</td>
+   <td>
+    <button class="btn btn-secondary" onclick="openEvaluationForm('${e.id}')">مشاهده / ویرایش</button>
+    <button class="btn btn-danger" onclick="deleteEvaluation('${e.id}')">حذف</button>
+   </td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="6" class="empty">ارزیابی‌ای ثبت نشده است.</td></tr>`}</tbody></table></div>`;
+}
+
+function renderReports(){
+ const results=db.evaluations.map(e=>{
+  const r=calculateResult(e.id);
+  const emp=getEmployee(e.employeeId);
+  return {...r,employee:emp,evaluation:e};
+ }).filter(x=>x.employee&&x.score!==null);
+ results.sort((a,b)=>b.score-a.score);
+
+ return `
+ <div class="page-title">
+  <div><h1>گزارش‌ها و رتبه‌بندی</h1><div class="muted">گزارش نتایج ارزیابی کارکنان</div></div>
+  <button class="btn" onclick="exportCSV()">خروجی CSV</button>
+ </div>
+ <div class="notice">
+  رتبه‌بندی حاضر بر اساس امتیاز محاسبه‌شده در این نسخه است.
+  برای رتبه‌بندی رسمی واحدها باید نوع و قواعد مقایسه واحدهای هم‌نوع نیز در مدل نهایی اعمال شود.
+ </div>
+ <div class="table-wrap">
+ <table><thead><tr><th>رتبه</th><th>نام کارمند</th><th>واحد</th><th>تاریخ ارزیابی</th><th>امتیاز</th><th>سطح عملکرد</th></tr></thead>
+ <tbody>${results.length?results.map((r,index)=>`
+ <tr>
+  <td>${faNumber(index+1)}</td>
+  <td>${esc(r.employee.name)}</td>
+  <td>${esc(getUnit(r.employee.unitId)?.name||"—")}</td>
+  <td>${esc(r.evaluation.date||"—")}</td>
+  <td>${faNumber(r.score.toFixed(2))}</td>
+  <td>${performanceLevel(r.score)}</td>
+ </tr>`).join(""):`<tr><td colspan="6" class="empty">داده کافی برای گزارش وجود ندارد.</td></tr>`}</tbody></table></div>`;
+}
+
+function renderSettings(){
+ return `
+ <div class="page-title"><div><h1>تنظیمات و پشتیبان‌گیری</h1>
+ <div class="muted">مدیریت سال ارزیابی و حفاظت از اطلاعات</div></div></div>
+
+ <div class="card">
+  <h3>سال ارزیابی</h3>
+  <label>سال شمسی
+   <input id="settingYear" type="number" min="1300" max="1500" value="${db.year}">
+  </label>
+  <button class="btn" style="margin-top:12px" onclick="saveYear()">ذخیره سال</button>
+ </div>
+
+ <div class="card">
+  <h3>پشتیبان‌گیری از اطلاعات</h3>
+  <p class="muted">تمام کارکنان، واحدها، شاخص‌ها و ارزیابی‌ها در قالب JSON ذخیره می‌شوند.</p>
+  <button class="btn" onclick="backupJSON()">دریافت نسخه پشتیبان</button>
+  <button class="btn btn-secondary" onclick="document.getElementById('restoreInput').click()">بازیابی نسخه پشتیبان</button>
+ </div>
+
+ <div class="card">
+  <h3>مدیریت داده‌ها</h3>
+  <p class="muted">حذف اطلاعات غیرقابل بازگشت است. پیش از پاک‌سازی حتماً نسخه پشتیبان تهیه کنید.</p>
+  <button class="btn btn-danger" onclick="clearAllData()">پاک‌سازی همه اطلاعات</button>
+ </div>
+
+ <div class="card">
+  <h3>وضعیت ذخیره‌سازی</h3>
+  <p>ذخیره‌سازی: مرورگر و دستگاه فعلی</p>
+  <p>سال ارزیابی: ${faNumber(db.year)}</p>
+  <p>کارکنان: ${faNumber(db.employees.length)}</p>
+  <p>واحدها: ${faNumber(db.units.length)}</p>
+  <p>شاخص‌ها: ${faNumber(db.indicators.length)}</p>
+  <p>ارزیابی‌ها: ${faNumber(db.evaluations.length)}</p>
+ </div>
+
+ <div class="footer-note">
+  این نسخه مستقل و محلی است و هنوز دارای سرور مرکزی، ورود امن چندکاربره یا دسترسی شبکه‌ای سازمانی نیست.
+ </div>`;
+}
+
+</script>
