@@ -1077,4 +1077,200 @@ renderPage();
 </html>
 
 
+<script>
+
+/* ابزار خواندن فایل CSV با پشتیبانی از کوتیشن و ویرگول */
+function parseCSV(text){
+ const rows=[];
+ let row=[];
+ let value="";
+ let quoted=false;
+
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  const next=text[i+1];
+
+  if(c==='"'&&quoted&&next==='"'){
+   value+='"';i++;
+  }else if(c==='"'){
+   quoted=!quoted;
+  }else if(c===","&&!quoted){
+   row.push(value);value="";
+  }else if((c==="\n"||c==="\r")&&!quoted){
+   if(c==="\r"&&next==="\n")i++;
+   row.push(value);
+   if(row.some(x=>x.trim()!==""))rows.push(row);
+   row=[];value="";
+  }else{
+   value+=c;
+  }
+ }
+ row.push(value);
+ if(row.some(x=>x.trim()!==""))rows.push(row);
+ return rows;
+}
+
+function cleanHeader(value){
+ return String(value||"").trim().toLowerCase()
+  .replace(/[\u200c\s_\-]+/g,"");
+}
+
+function findColumn(headers,aliases){
+ return headers.findIndex(h=>aliases.includes(cleanHeader(h)));
+}
+
+/* ورود گروهی کارکنان از CSV */
+function importEmployeesCSV(file){
+ const reader=new FileReader();
+
+ reader.onload=function(){
+  try{
+   const rows=parseCSV(String(reader.result||"").replace(/^\uFEFF/,""));
+   if(rows.length<2)throw new Error("فایل داده‌ای برای ورود ندارد.");
+
+   const headers=rows[0];
+   const nameCol=findColumn(headers,["نام","نامو نامخانوادگی","نامخانوادگی","fullname","name"]);
+   const codeCol=findColumn(headers,["کدپرسنلی","شمارهپرسنلی","کدکارمند","personnelcode","code"]);
+   const unitCol=findColumn(headers,["واحد","واحدسازمانی","نامواحد","unit","unitname"]);
+   const positionCol=findColumn(headers,["سمت","عنوانشغلی","شغل","position","jobtitle"]);
+
+   if(nameCol<0)throw new Error("ستون نام کارمند در فایل پیدا نشد.");
+
+   let added=0,skipped=0;
+
+   rows.slice(1).forEach(row=>{
+    const name=String(row[nameCol]||"").trim();
+    if(!name){skipped++;return;}
+
+    const code=codeCol>=0?String(row[codeCol]||"").trim():"";
+    if(code&&db.employees.some(e=>e.code===code)){
+     skipped++;return;
+    }
+
+    const unitName=unitCol>=0?String(row[unitCol]||"").trim():"";
+    const unit=db.units.find(u=>u.name.trim()===unitName);
+
+    db.employees.push({
+     id:uid(),
+     code,
+     name,
+     unitId:unit?.id||"",
+     position:positionCol>=0?String(row[positionCol]||"").trim():"",
+     hireDate:"",
+     active:true
+    });
+    added++;
+   });
+
+   saveDB();
+   renderPage();
+   alert("ورود اطلاعات انجام شد.\nثبت‌شده: "+added+"\nردشده یا تکراری: "+skipped+
+    "\n\nتوجه: نام واحدها باید با واحدهای تعریف‌شده در سامانه یکسان باشد.");
+  }catch(error){
+   alert("خطا در ورود CSV: "+error.message);
+  }
+ };
+ reader.readAsText(file,"UTF-8");
+}
+
+/* راهنمای قالب فایل CSV */
+function downloadEmployeeTemplate(){
+ const content="\uFEFFکد پرسنلی,نام و نام خانوادگی,واحد,سمت\n1001,نمونه آزمایشی,واحد نمونه,کارشناس";
+ const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="mam-employees-template.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* کنترل کیفیت داده‌های سامانه */
+function auditData(){
+ const problems=[];
+
+ if(!db.units.length)problems.push("هیچ واحد سازمانی تعریف نشده است.");
+ if(!db.employees.length)problems.push("هیچ کارمندی ثبت نشده است.");
+ if(!db.indicators.length)problems.push("هیچ شاخصی تعریف نشده است.");
+
+ const codes=db.employees.map(e=>e.code).filter(Boolean);
+ const duplicateCodes=codes.filter((c,i)=>codes.indexOf(c)!==i);
+ if(duplicateCodes.length)problems.push("کد پرسنلی تکراری وجود دارد.");
+
+ db.employees.forEach(e=>{
+  if(e.unitId&&!getUnit(e.unitId)){
+   problems.push("واحد نامعتبر برای کارمند: "+e.name);
+  }
+ });
+
+ const totalWeight=db.indicators.reduce((s,i)=>s+number(i.weight),0);
+ if(db.indicators.length&&Math.abs(totalWeight-100)>0.01){
+  problems.push("مجموع وزن شاخص‌ها برابر ۱۰۰ نیست. مجموع فعلی: "+totalWeight);
+ }
+
+ db.evaluations.forEach(e=>{
+  if(!getEmployee(e.employeeId)){
+   problems.push("ارزیابی با کارمند نامعتبر وجود دارد: "+e.id);
+  }
+ });
+
+ const message=problems.length?
+  "موارد نیازمند بررسی:\n\n"+problems.map((p,i)=>(i+1)+". "+p).join("\n"):
+  "در بررسی‌های پایه، مورد مشخصی پیدا نشد.";
+
+ alert(message);
+}
+
+/* چاپ گزارش */
+function printReport(){
+ window.print();
+}
+
+/* اضافه کردن نوار ابزار تکمیلی به صفحات */
+const originalRenderPage=renderPage;
+
+renderPage=function(){
+ originalRenderPage();
+
+ const root=document.getElementById("appContent");
+ if(!root)return;
+
+ const tools=document.createElement("div");
+ tools.className="toolbar";
+ tools.style.marginTop="18px";
+ tools.innerHTML=`
+  <button class="btn btn-secondary" onclick="auditData()">بررسی کیفیت داده‌ها</button>
+  <button class="btn btn-secondary" onclick="printReport()">چاپ صفحه</button>
+  <button class="btn btn-secondary" onclick="backupJSON()">پشتیبان‌گیری سریع</button>
+  ${currentPage==="employees"?`
+   <button class="btn btn-secondary" onclick="document.getElementById('employeeCSVFile').click()">ورود کارکنان از CSV</button>
+   <button class="btn btn-secondary" onclick="downloadEmployeeTemplate()">دریافت قالب CSV</button>
+   <input id="employeeCSVFile" type="file" accept=".csv,text/csv" hidden
+    onchange="if(this.files[0])importEmployeesCSV(this.files[0]);this.value=''">
+  `:""}
+ `;
+ root.appendChild(tools);
+};
+
+/* تنظیمات چاپ */
+const printStyle=document.createElement("style");
+printStyle.textContent=`
+@media print{
+ body{background:white!important}
+ .sidebar,.topbar,.toolbar,.btn,.modal-bg{display:none!important}
+ .app,.main{display:block!important;width:100%!important}
+ .container{padding:0!important;max-width:none!important}
+ .card,.table-wrap{break-inside:avoid;border:1px solid #ddd!important}
+ table{width:100%!important}
+ th,td{font-size:10px!important;padding:7px!important}
+ .page-title{margin-bottom:10px}
+}
+`;
+document.head.appendChild(printStyle);
+
+/* راه‌اندازی مجدد با نوار ابزار جدید */
+renderPage();
+
+</script>
+
 
