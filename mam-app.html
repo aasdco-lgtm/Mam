@@ -1073,6 +1073,353 @@ document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumb
 renderPage();
 
 </script>
+
+<style>
+.workflow-summary{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:12px;
+ margin-bottom:16px;
+}
+.workflow-box{
+ background:white;
+ border:1px solid #e2e8f0;
+ border-radius:12px;
+ padding:16px;
+}
+.workflow-box strong{
+ display:block;
+ font-size:24px;
+ margin-top:9px;
+}
+.workflow-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+}
+.workflow-actions button{
+ padding:7px 9px;
+ font-size:11px;
+}
+.status-draft{background:#f1f5f9;color:#475569}
+.status-submitted{background:#dbeafe;color:#1d4ed8}
+.status-approved{background:#dcfce7;color:#166534}
+.status-returned{background:#ffedd5;color:#9a3412}
+.audit-item{
+ border-right:3px solid #2563eb;
+ padding:9px 13px;
+ margin:12px 0;
+ background:#f8fafc;
+ border-radius:7px;
+ line-height:1.9;
+}
+@media(max-width:800px){
+ .workflow-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+
+<script>
+/* ماژول گردش کار ارزیابی مام */
+
+if(!Array.isArray(db.auditLogs))db.auditLogs=[];
+if(!Array.isArray(db.evaluations))db.evaluations=[];
+
+const workflowStatuses={
+ draft:"پیش‌نویس",
+ submitted:"ارسال‌شده برای تأیید",
+ approved:"تأیید نهایی",
+ returned:"برگشت برای اصلاح"
+};
+
+function workflowStatus(status){
+ const s=status||"draft";
+ const css={
+  draft:"status-draft",
+  submitted:"status-submitted",
+  approved:"status-approved",
+  returned:"status-returned"
+ };
+ return `<span class="badge ${css[s]||"status-draft"}">${workflowStatuses[s]||"نامشخص"}</span>`;
+}
+
+function auditLog(action,description,evaluationId){
+ db.auditLogs.push({
+  id:uid(),
+  action,
+  description,
+  evaluationId:evaluationId||"",
+  date:new Date().toISOString(),
+  actor:"مدیر سامانه - ثبت محلی"
+ });
+ if(db.auditLogs.length>3000){
+  db.auditLogs=db.auditLogs.slice(-3000);
+ }
+ saveDB();
+}
+
+function evaluationIsComplete(e){
+ if(!e||!getEmployee(e.employeeId)||!db.indicators.length)return false;
+
+ return db.indicators.every(ind=>{
+  const value=e.scores?.[ind.id];
+  return value!==undefined&&value!==null&&value!==""&&
+   Number.isFinite(Number(value))&&
+   Number(value)>=ind.min&&Number(value)<=ind.max;
+ });
+}
+
+function workflowChange(id,newStatus){
+ const e=db.evaluations.find(x=>x.id===id);
+ if(!e)return;
+
+ const oldStatus=e.status||"draft";
+
+ if(oldStatus==="approved"){
+  alert("ارزیابی تأیید نهایی شده است. تغییر مستقیم وضعیت آن مجاز نیست.");
+  return;
+ }
+
+ if(newStatus==="submitted"){
+  if(!evaluationIsComplete(e)){
+   alert("این ارزیابی ناقص است. تمام شاخص‌ها باید دارای امتیاز معتبر باشند.");
+   return;
+  }
+ }
+
+ if(newStatus==="approved"&&oldStatus!=="submitted"){
+  alert("فقط ارزیابی ارسال‌شده قابل تأیید است.");
+  return;
+ }
+
+ if(newStatus==="returned"&&oldStatus!=="submitted"){
+  alert("فقط ارزیابی ارسال‌شده قابل برگشت است.");
+  return;
+ }
+
+ if(newStatus==="submitted"&&oldStatus!=="draft"&&oldStatus!=="returned"){
+  alert("وضعیت فعلی اجازه ارسال مجدد نمی‌دهد.");
+  return;
+ }
+
+ const note=prompt(
+  newStatus==="returned"?"دلیل برگشت برای اصلاح را بنویسید:":"توضیحات اقدام (اختیاری):",
+  ""
+ );
+
+ if(note===null)return;
+
+ e.status=newStatus;
+ e.workflowNote=note;
+ e.workflowUpdatedAt=new Date().toISOString();
+
+ if(newStatus==="approved"){
+  e.approvedAt=e.workflowUpdatedAt;
+ }
+ if(newStatus==="returned"){
+  e.approvedAt=null;
+ }
+
+ auditLog(
+  "workflow",
+  "تغییر وضعیت از "+(workflowStatuses[oldStatus]||oldStatus)+
+  " به "+workflowStatuses[newStatus]+
+  (note?" | توضیح: "+note:""),
+  id
+ );
+
+ renderPage();
+}
+
+function workflowEdit(id){
+ const e=db.evaluations.find(x=>x.id===id);
+ if(e?.status==="approved"){
+  alert("ارزیابی تأیید نهایی شده است. امکان ویرایش مستقیم وجود ندارد.");
+  return;
+ }
+ openEvaluationForm(id);
+}
+
+function workflowDelete(id){
+ const e=db.evaluations.find(x=>x.id===id);
+ if(e?.status==="approved"){
+  alert("حذف ارزیابی تأییدشده از این بخش مجاز نیست.");
+  return;
+ }
+ if(!confirm("ارزیابی حذف شود؟"))return;
+ db.evaluations=db.evaluations.filter(x=>x.id!==id);
+ auditLog("delete","حذف ارزیابی",id);
+ renderPage();
+}
+
+function renderWorkflow(){
+ const evaluations=db.evaluations.slice().reverse();
+
+ const counts={
+  draft:evaluations.filter(e=>(e.status||"draft")==="draft").length,
+  submitted:evaluations.filter(e=>e.status==="submitted").length,
+  approved:evaluations.filter(e=>e.status==="approved").length,
+  returned:evaluations.filter(e=>e.status==="returned").length
+ };
+
+ return `
+ <div class="page-title">
+  <div>
+   <h1>گردش کار و کنترل ارزیابی‌ها</h1>
+   <div class="muted">مدیریت وضعیت، بررسی و تأیید ارزیابی عملکرد</div>
+  </div>
+ </div>
+
+ <div class="notice">
+  ارزیابی تا زمان تأیید نهایی در وضعیت قطعی قرار نمی‌گیرد.
+  ارزیابی ناقص امکان ارسال برای تأیید ندارد.
+ </div>
+
+ <div class="workflow-summary">
+  <div class="workflow-box">
+   <span class="muted">پیش‌نویس</span>
+   <strong>${faNumber(counts.draft)}</strong>
+  </div>
+  <div class="workflow-box">
+   <span class="muted">در انتظار تأیید</span>
+   <strong>${faNumber(counts.submitted)}</strong>
+  </div>
+  <div class="workflow-box">
+   <span class="muted">تأیید نهایی</span>
+   <strong>${faNumber(counts.approved)}</strong>
+  </div>
+  <div class="workflow-box">
+   <span class="muted">برگشت برای اصلاح</span>
+   <strong>${faNumber(counts.returned)}</strong>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>فهرست گردش کار ارزیابی‌ها</h3>
+  <div class="table-wrap">
+   <table>
+    <thead>
+     <tr>
+      <th>کارمند</th>
+      <th>دوره</th>
+      <th>تاریخ</th>
+      <th>امتیاز</th>
+      <th>وضعیت</th>
+      <th>کامل بودن</th>
+      <th>عملیات</th>
+     </tr>
+    </thead>
+    <tbody>
+    ${evaluations.length?evaluations.map(e=>{
+     const emp=getEmployee(e.employeeId);
+     const result=calculateResult(e.id);
+     const complete=evaluationIsComplete(e);
+     const status=e.status||"draft";
+
+     let actions="";
+     if(status==="draft"||status==="returned"){
+      actions=`
+       <button class="btn btn-secondary" onclick="workflowEdit('${e.id}')">ویرایش</button>
+       <button class="btn" onclick="workflowChange('${e.id}','submitted')">ارسال برای تأیید</button>
+       <button class="btn btn-danger" onclick="workflowDelete('${e.id}')">حذف</button>`;
+     }else if(status==="submitted"){
+      actions=`
+       <button class="btn" onclick="workflowChange('${e.id}','approved')">تأیید نهایی</button>
+       <button class="btn btn-secondary" onclick="workflowChange('${e.id}','returned')">برگشت برای اصلاح</button>`;
+     }else{
+      actions=`<span class="muted">تأیید شده</span>`;
+     }
+
+     return `<tr>
+      <td>${esc(emp?.name||"کارمند حذف‌شده")}</td>
+      <td>${esc(e.period||"—")}</td>
+      <td>${esc(e.date||"—")}</td>
+      <td>${result.score===null?"—":faNumber(result.score.toFixed(2))}</td>
+      <td>${workflowStatus(status)}</td>
+      <td>${complete?
+       '<span class="badge green">کامل</span>':
+       '<span class="badge orange">ناقص</span>'}</td>
+      <td><div class="workflow-actions">${actions}</div></td>
+     </tr>`;
+    }).join(""):`<tr><td colspan="7" class="empty">ارزیابی ثبت نشده است.</td></tr>`}
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <h3>تاریخچه تغییرات</h3>
+   <button class="btn btn-secondary" onclick="exportAuditCSV()">خروجی تاریخچه</button>
+  </div>
+  ${db.auditLogs.length?db.auditLogs.slice().reverse().slice(0,50).map(log=>`
+   <div class="audit-item">
+    <strong>${esc(log.description)}</strong>
+    <div class="muted">${esc(log.actor)} | ${esc(new Date(log.date).toLocaleString("fa-IR"))}</div>
+   </div>
+  `).join(""):`<div class="empty">هنوز رویدادی ثبت نشده است.</div>`}
+ </div>`;
+}
+
+function exportAuditCSV(){
+ const rows=[["تاریخ","اقدام","توضیحات","شناسه ارزیابی","ثبت‌کننده"]];
+ db.auditLogs.forEach(x=>{
+  rows.push([x.date,x.action,x.description,x.evaluationId,x.actor]);
+ });
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>
+  '"'+String(v??"").replace(/"/g,'""')+'"'
+ ).join(",")).join("\r\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="mam-audit-history.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* ثبت رویداد ایجاد ارزیابی جدید */
+const workflowOriginalOpenEvaluationForm=openEvaluationForm;
+
+openEvaluationForm=function(id){
+ const before=db.evaluations.find(e=>e.id===id);
+ if(before?.status==="approved"){
+  alert("ارزیابی تأییدشده قابل ویرایش نیست.");
+  return;
+ }
+ workflowOriginalOpenEvaluationForm(id);
+};
+
+/* ثبت رویداد تغییر اطلاعات ارزیابی */
+const workflowOriginalRenderPage=renderPage;
+
+const workflowNav=document.createElement("button");
+workflowNav.dataset.page="workflow";
+workflowNav.textContent="⇄ گردش کار و تأییدها";
+
+const nav=document.querySelector(".nav");
+if(nav&&!nav.querySelector('[data-page="workflow"]')){
+ nav.appendChild(workflowNav);
+}
+
+workflowNav.addEventListener("click",()=>showPage("workflow"));
+
+renderPage=function(){
+ if(currentPage==="workflow"){
+  document.getElementById("pageHeading").textContent="گردش کار و تأیید ارزیابی‌ها";
+  document.querySelectorAll(".nav button").forEach(b=>{
+   b.classList.toggle("active",b.dataset.page==="workflow");
+  });
+  document.getElementById("appContent").innerHTML=renderWorkflow();
+  return;
+ }
+ workflowOriginalRenderPage();
+};
+
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
