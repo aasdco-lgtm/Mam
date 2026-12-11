@@ -287,6 +287,8 @@ tr:last-child td{border-bottom:0}
 
 <input type="file" id="restoreInput" accept=".json" hidden>
 </body>
+ </html>
+
  <script>
 "use strict";
 
@@ -662,6 +664,417 @@ function renderSettings(){
 }
 
 </script>
+ 
+
+<script>
+
+/* ابزار نمایش پنجره‌های ثبت و ویرایش */
+function openModal(title,content,onSave){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalContent").innerHTML=content;
+ document.getElementById("modal").style.display="flex";
+ modalSaveHandler=onSave||null;
+}
+
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+ modalSaveHandler=null;
+}
+
+function saveModal(){
+ if(typeof modalSaveHandler==="function"){
+  modalSaveHandler();
+ }
+}
+
+function modalButtons(){
+ return `<div class="modal-actions">
+  <button class="btn" onclick="saveModal()">ذخیره اطلاعات</button>
+  <button class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+ </div>`;
+}
+
+function field(label,name,value="",type="text",extra=""){
+ return `<label>${label}
+ <input name="${name}" type="${type}" value="${esc(value)}" ${extra}>
+ </label>`;
+}
+
+function selectField(label,name,options,value=""){
+ return `<label>${label}
+ <select name="${name}">
+ ${options.map(o=>`<option value="${esc(o.value)}" ${o.value===value?"selected":""}>${esc(o.label)}</option>`).join("")}
+ </select></label>`;
+}
+
+function readForm(){
+ const data={};
+ document.querySelectorAll("#modalContent [name]").forEach(el=>{
+  data[el.name]=el.type==="number"?(el.value===""?null:Number(el.value)):el.value.trim();
+ });
+ return data;
+}
+
+/* کارکنان */
+function openEmployeeForm(id){
+ const old=id?getEmployee(id):null;
+ const content=`
+ <div class="form-grid">
+ ${field("کد پرسنلی","code",old?.code||"")}
+ ${field("نام و نام خانوادگی","name",old?.name||"")}
+ ${selectField("واحد سازمانی","unitId",[
+  {value:"",label:"انتخاب واحد"},
+  ...db.units.map(u=>({value:u.id,label:u.name}))
+ ],old?.unitId||"")}
+ ${field("عنوان شغلی","position",old?.position||"")}
+ ${field("تاریخ استخدام","hireDate",old?.hireDate||"","text",'placeholder="مثلاً ۱۴۰۲/۰۷/۰۱"')}
+ ${selectField("وضعیت", "active",[
+  {value:"true",label:"فعال"},
+  {value:"false",label:"غیرفعال"}
+ ],String(old?.active!==false))}
+ </div>${modalButtons()}`;
+
+ openModal(old?"ویرایش اطلاعات کارمند":"ثبت کارمند جدید",content,()=>{
+  const d=readForm();
+  if(!d.name){alert("نام کارمند الزامی است.");return;}
+  if(d.code&&db.employees.some(e=>e.code===d.code&&e.id!==id)){
+   alert("این کد پرسنلی قبلاً ثبت شده است.");return;
+  }
+  const item={
+   id:old?.id||uid(),
+   code:d.code,
+   name:d.name,
+   unitId:d.unitId,
+   position:d.position,
+   hireDate:d.hireDate,
+   active:d.active==="true"
+  };
+  if(old)db.employees=db.employees.map(e=>e.id===id?item:e);
+  else db.employees.push(item);
+  saveDB();closeModal();renderPage();
+ });
+}
+
+function deleteEmployee(id){
+ const e=getEmployee(id);
+ if(!e)return;
+ if(!confirm("کارمند حذف شود؟ سوابق ارزیابی او نیز حذف خواهد شد."))return;
+ db.employees=db.employees.filter(x=>x.id!==id);
+ db.evaluations=db.evaluations.filter(x=>x.employeeId!==id);
+ saveDB();renderPage();
+}
+
+/* واحدهای سازمانی */
+function openUnitForm(id){
+ const old=id?getUnit(id):null;
+ const content=`
+ <div class="form-grid">
+ ${field("نام واحد","name",old?.name||"")}
+ ${selectField("نوع واحد","type",[
+  {value:"ستادی",label:"ستادی"},
+  {value:"عملیاتی",label:"عملیاتی"},
+  {value:"پشتیبانی",label:"پشتیبانی"},
+  {value:"مدیریتی",label:"مدیریتی"},
+  {value:"سایر",label:"سایر"}
+ ],old?.type||"عملیاتی")}
+ ${field("ضریب ویژه واحد","coefficient",old?.coefficient??1,"number",'min="0" step="0.01"')}
+ </div>
+ <p class="muted">ضریب ویژه فعلاً ذخیره می‌شود؛ تا زمان تطبیق فرمول رسمی در امتیاز نهایی اعمال نمی‌شود.</p>
+ ${modalButtons()}`;
+
+ openModal(old?"ویرایش واحد":"ثبت واحد جدید",content,()=>{
+  const d=readForm();
+  if(!d.name){alert("نام واحد الزامی است.");return;}
+  if(d.coefficient===null||d.coefficient<0){alert("ضریب معتبر وارد کنید.");return;}
+  const item={
+   id:old?.id||uid(),
+   name:d.name,
+   type:d.type,
+   coefficient:d.coefficient
+  };
+  if(old)db.units=db.units.map(x=>x.id===id?item:x);
+  else db.units.push(item);
+  saveDB();closeModal();renderPage();
+ });
+}
+
+function deleteUnit(id){
+ if(db.employees.some(e=>e.unitId===id)){
+  alert("این واحد دارای کارمند است. ابتدا کارکنان آن را به واحد دیگری منتقل کنید.");
+  return;
+ }
+ if(!confirm("واحد حذف شود؟"))return;
+ db.units=db.units.filter(x=>x.id!==id);
+ saveDB();renderPage();
+}
+
+/* شاخص‌های ارزیابی */
+function openIndicatorForm(id){
+ const old=id?getIndicator(id):null;
+ const content=`
+ <div class="form-grid">
+ ${field("عنوان شاخص","name",old?.name||"")}
+ ${field("دسته‌بندی","category",old?.category||"عمومی")}
+ ${field("وزن شاخص (درصد)","weight",old?.weight??10,"number",'min="0" max="100" step="0.01"')}
+ ${field("حداقل امتیاز","min",old?.min??0,"number",'step="0.01"')}
+ ${field("حداکثر امتیاز","max",old?.max??100,"number",'step="0.01"')}
+ </div>
+ ${modalButtons()}`;
+
+ openModal(old?"ویرایش شاخص":"تعریف شاخص جدید",content,()=>{
+  const d=readForm();
+  if(!d.name){alert("عنوان شاخص الزامی است.");return;}
+  if(d.weight===null||d.weight<0||d.weight>100){
+   alert("وزن باید بین صفر تا ۱۰۰ باشد.");return;
+  }
+  if(d.min===null||d.max===null||d.max<=d.min){
+   alert("دامنه امتیاز معتبر نیست.");return;
+  }
+  const item={
+   id:old?.id||uid(),
+   name:d.name,
+   category:d.category||"عمومی",
+   weight:d.weight,
+   min:d.min,
+   max:d.max
+  };
+  if(old)db.indicators=db.indicators.map(x=>x.id===id?item:x);
+  else db.indicators.push(item);
+  saveDB();closeModal();renderPage();
+ });
+}
+
+function deleteIndicator(id){
+ if(!confirm("شاخص حذف شود؟ مقادیر ثبت‌شده آن در ارزیابی‌ها نیز حذف خواهند شد."))return;
+ db.indicators=db.indicators.filter(x=>x.id!==id);
+ db.evaluations=db.evaluations.map(e=>{
+  const scores={...(e.scores||{})};
+  delete scores[id];
+  return {...e,scores};
+ });
+ saveDB();renderPage();
+}
+
+/* محاسبه امتیاز */
+function calculateResult(evaluationId){
+ const e=db.evaluations.find(x=>x.id===evaluationId);
+ if(!e)return {score:null,answered:0,total:db.indicators.length};
+
+ let weighted=0;
+ let totalWeight=0;
+ let answered=0;
+
+ db.indicators.forEach(ind=>{
+  const raw=e.scores?.[ind.id];
+  if(raw===null||raw===undefined||raw==="")return;
+
+  const value=Number(raw);
+  if(!Number.isFinite(value))return;
+
+  const min=Number(ind.min??0);
+  const max=Number(ind.max??100);
+  if(max<=min)return;
+
+  const normalized=(value-min)/(max-min)*100;
+  const bounded=Math.max(0,Math.min(100,normalized));
+  const weight=Number(ind.weight)||0;
+
+  if(weight<=0)return;
+
+  weighted+=bounded*weight;
+  totalWeight+=weight;
+  answered++;
+ });
+
+ return {
+  score:totalWeight>0?weighted/totalWeight:null,
+  answered,
+  total:db.indicators.length,
+  weight:totalWeight
+ };
+}
+
+function performanceLevel(score){
+ if(score>=90)return '<span class="badge green">عالی</span>';
+ if(score>=75)return '<span class="badge">خوب</span>';
+ if(score>=60)return '<span class="badge orange">متوسط</span>';
+ return '<span class="badge red">نیازمند بهبود</span>';
+}
+
+/* فرم ارزیابی */
+function openEvaluationForm(id){
+ if(!db.employees.length){
+  alert("ابتدا کارکنان را ثبت کنید.");return;
+ }
+ if(!db.indicators.length){
+  alert("ابتدا شاخص‌های ارزیابی را تعریف کنید.");return;
+ }
+
+ const old=id?db.evaluations.find(e=>e.id===id):null;
+ const scores=old?.scores||{};
+
+ const content=`
+ <div class="form-grid">
+ ${selectField("کارمند","employeeId",
+  db.employees.filter(e=>e.active!==false).map(e=>({value:e.id,label:e.name+" - "+(e.code||"بدون کد")})),
+  old?.employeeId||"")}
+ ${field("تاریخ ارزیابی","date",old?.date||"۱۴۰۵/۰۱/۰۱")}
+ ${selectField("دوره ارزیابی","period",[
+  {value:"سه‌ماهه اول",label:"سه‌ماهه اول"},
+  {value:"سه‌ماهه دوم",label:"سه‌ماهه دوم"},
+  {value:"سه‌ماهه سوم",label:"سه‌ماهه سوم"},
+  {value:"سه‌ماهه چهارم",label:"سه‌ماهه چهارم"},
+  {value:"شش‌ماهه اول",label:"شش‌ماهه اول"},
+  {value:"شش‌ماهه دوم",label:"شش‌ماهه دوم"},
+  {value:"سالانه",label:"سالانه"}
+ ],old?.period||"سه‌ماهه اول")}
+ </div>
+ <h3 style="margin-top:22px">امتیاز شاخص‌ها</h3>
+ <p class="muted">برای هر شاخص امتیاز را وارد کنید. خالی گذاشتن فیلد به معنی «فاقد داده» است، نه صفر.</p>
+ <div class="table-wrap">
+ <table><thead><tr><th>شاخص</th><th>وزن</th><th>امتیاز</th></tr></thead>
+ <tbody>${db.indicators.map(ind=>`
+ <tr>
+  <td>${esc(ind.name)}</td>
+  <td>${faNumber(ind.weight)}٪</td>
+  <td><input type="number" step="any" name="score_${esc(ind.id)}"
+   value="${scores[ind.id]??""}" min="${ind.min}" max="${ind.max}"
+   placeholder="${ind.min} تا ${ind.max}" style="width:120px"></td>
+ </tr>`).join("")}</tbody></table></div>
+ <div style="margin-top:14px">
+ <label>توضیحات ارزیاب</label>
+ <textarea name="notes" rows="3" style="width:100%">${esc(old?.notes||"")}</textarea>
+ </div>
+ ${modalButtons()}`;
+
+ openModal(old?"ویرایش ارزیابی":"ثبت ارزیابی جدید",content,()=>{
+  const d=readForm();
+  if(!d.employeeId){alert("انتخاب کارمند الزامی است.");return;}
+  const newScores={};
+  for(const ind of db.indicators){
+   const value=d["score_"+ind.id];
+   if(value===null||value==="")continue;
+   if(!Number.isFinite(value)||value<ind.min||value>ind.max){
+    alert("امتیاز شاخص «"+ind.name+"» خارج از محدوده مجاز است.");
+    return;
+   }
+   newScores[ind.id]=value;
+  }
+  const item={
+   id:old?.id||uid(),
+   employeeId:d.employeeId,
+   date:d.date,
+   period:d.period,
+   notes:d.notes||"",
+   scores:newScores
+  };
+  if(old)db.evaluations=db.evaluations.map(x=>x.id===id?item:x);
+  else db.evaluations.push(item);
+  saveDB();closeModal();renderPage();
+ });
+}
+
+function deleteEvaluation(id){
+ if(!confirm("این ارزیابی حذف شود؟"))return;
+ db.evaluations=db.evaluations.filter(x=>x.id!==id);
+ saveDB();renderPage();
+}
+
+/* تنظیمات */
+function saveYear(){
+ const year=Number(document.getElementById("settingYear").value);
+ if(!Number.isInteger(year)||year<1300||year>1500){
+  alert("سال واردشده معتبر نیست.");return;
+ }
+ db.year=year;
+ saveDB();
+ document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumber(year);
+ renderPage();
+ alert("سال ارزیابی ذخیره شد.");
+}
+
+/* پشتیبان‌گیری و بازیابی */
+function backupJSON(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="mam-backup-"+db.year+".json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+document.getElementById("restoreInput").addEventListener("change",async function(){
+ const file=this.files[0];
+ if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!parsed||!Array.isArray(parsed.employees)||
+   !Array.isArray(parsed.units)||!Array.isArray(parsed.indicators)||
+   !Array.isArray(parsed.evaluations)){
+   throw new Error("ساختار فایل پشتیبان معتبر نیست.");
+  }
+  if(!confirm("اطلاعات فعلی با محتوای فایل پشتیبان جایگزین شود؟"))return;
+  db={...structuredClone(defaultData),...parsed};
+  saveDB();
+  document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumber(db.year);
+  renderPage();
+  alert("بازیابی اطلاعات انجام شد.");
+ }catch(e){
+  alert("خطا در بازیابی: "+e.message);
+ }
+ this.value="";
+});
+
+function clearAllData(){
+ if(!confirm("تمام اطلاعات سامانه پاک شود؟"))return;
+ if(!confirm("این عملیات قابل بازگشت نیست. ادامه می‌دهید؟"))return;
+ db=structuredClone(defaultData);
+ saveDB();
+ renderPage();
+}
+
+/* خروجی CSV */
+function exportCSV(){
+ const rows=[
+  ["کد پرسنلی","نام کارمند","واحد","تاریخ","دوره","امتیاز"]
+ ];
+ db.evaluations.forEach(e=>{
+  const emp=getEmployee(e.employeeId);
+  const result=calculateResult(e.id);
+  rows.push([
+   emp?.code||"",
+   emp?.name||"",
+   getUnit(emp?.unitId)?.name||"",
+   e.date||"",
+   e.period||"",
+   result.score===null?"":result.score.toFixed(2)
+  ]);
+ });
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>
+  '"'+String(v??"").replace(/"/g,'""')+'"'
+ ).join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="mam-reports.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* کلیک بیرون پنجره برای بستن */
+document.getElementById("modal").addEventListener("click",function(event){
+ if(event.target===this)closeModal();
+});
+
+/* اجرای اولیه */
+document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumber(db.year);
+renderPage();
+
+</script>
+</body>
 </html>
+
 
 
