@@ -1,1623 +1,601 @@
 
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مام | سامانه جامع ارزیابی عملکرد</title>
 <style>
-:root {
- --navy:#172b4d;
- --blue:#2563eb;
- --teal:#0d9488;
- --bg:#f3f6fb;
- --white:#fff;
- --text:#1e293b;
- --muted:#64748b;
- --border:#e2e8f0;
- --green:#16a34a;
- --orange:#d97706;
- --red:#dc2626;
-}
-*{box-sizing:border-box}
-body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Tahoma,Arial,sans-serif;
- font-size:14px;
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{
- width:245px;
- background:var(--navy);
- color:white;
- padding:22px 14px;
- flex-shrink:0;
-}
-.logo{
- font-size:25px;
- font-weight:bold;
- padding:10px;
-}
-.logo small{
- display:block;
- font-size:11px;
- color:#a9bdd9;
- font-weight:normal;
- margin-top:8px;
-}
-.nav{margin-top:30px}
-.nav button{
- display:block;
- width:100%;
- text-align:right;
- color:#d5e0ef;
- background:transparent;
- border:0;
- border-radius:8px;
- padding:13px;
- margin-bottom:5px;
-}
-.nav button:hover,.nav button.active{
- background:#30496c;
- color:white;
-}
-.main{flex:1;min-width:0}
-.topbar{
- background:white;
- padding:20px 28px;
- border-bottom:1px solid var(--border);
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
-.topbar h2{margin:0;font-size:18px}
-.container{padding:25px;max-width:1500px;margin:auto}
-.page-title{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- margin-bottom:22px;
-}
-.page-title h1{font-size:21px;margin:0 0 7px}
-.muted{color:var(--muted);font-size:12px}
-.cards{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:15px;
-}
-.card{
- background:white;
- border:1px solid var(--border);
- border-radius:13px;
- padding:19px;
- margin-bottom:15px;
-}
-.stat-label{color:var(--muted);font-size:12px}
-.stat-number{font-size:28px;font-weight:bold;margin:12px 0}
-.btn{
- background:var(--blue);
- color:white;
- border:0;
- border-radius:8px;
- padding:10px 15px;
-}
-.btn-secondary{
- background:#e8eef8;
- color:#29415f;
-}
-.btn-danger{
- background:#fff0f0;
- color:var(--red);
-}
-.toolbar{
- display:flex;
- flex-wrap:wrap;
- gap:9px;
- margin-bottom:15px;
-}
-input,select,textarea{
- border:1px solid #d5deea;
- border-radius:8px;
- padding:10px;
- background:white;
- color:var(--text);
-}
-input:focus,select:focus,textarea:focus{
- outline:2px solid #bfdbfe;
- border-color:var(--blue);
-}
-.table-wrap{
- overflow:auto;
- background:white;
- border:1px solid var(--border);
- border-radius:12px;
-}
-table{width:100%;border-collapse:collapse;white-space:nowrap}
-th,td{
- text-align:right;
- padding:13px;
- border-bottom:1px solid var(--border);
- font-size:12px;
-}
-th{background:#f8fafc;color:#475569}
-tr:last-child td{border-bottom:0}
-.badge{
- display:inline-block;
- padding:5px 9px;
- border-radius:20px;
- font-size:11px;
- background:#e0f2fe;
- color:#0369a1;
-}
-.badge.green{background:#dcfce7;color:#15803d}
-.badge.orange{background:#fef3c7;color:#92400e}
-.badge.red{background:#fee2e2;color:#b91c1c}
-.empty{
- text-align:center;
- padding:30px;
- color:var(--muted);
-}
-.grid-two{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:15px;
-}
-.progress{
- height:9px;
- background:#edf2f7;
- border-radius:20px;
- overflow:hidden;
-}
-.progress span{
- display:block;
- height:100%;
- background:linear-gradient(90deg,#2563eb,#0d9488);
-}
-.modal-bg{
- position:fixed;
- inset:0;
- background:#0f172a99;
- display:none;
- align-items:center;
- justify-content:center;
- padding:15px;
- z-index:20;
-}
-.modal{
- background:white;
- border-radius:15px;
- padding:23px;
- width:min(650px,100%);
- max-height:90vh;
- overflow:auto;
-}
-.modal h3{margin-top:0}
-.form-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-.form-grid label{
- display:flex;
- flex-direction:column;
- gap:7px;
- font-size:12px;
- color:#475569;
-}
-.modal-actions{
- display:flex;
- gap:8px;
- margin-top:18px;
-}
-.notice{
- background:#eff6ff;
- border:1px solid #dbeafe;
- border-radius:9px;
- padding:12px;
- color:#38577b;
- font-size:12px;
- line-height:2;
- margin-bottom:15px;
-}
-.footer-note{
- color:var(--muted);
- font-size:11px;
- line-height:2;
- margin-top:20px;
-}
-@media(max-width:900px){
- .app{display:block}
- .sidebar{width:100%;padding:12px}
- .logo{display:inline-block}
- .logo small{display:none}
- .nav{display:flex;overflow:auto;margin-top:10px}
- .nav button{white-space:nowrap;width:auto}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .container{padding:15px}
-}
-@media(max-width:550px){
- .cards,.grid-two,.form-grid{grid-template-columns:1fr}
- .page-title{align-items:flex-start;flex-direction:column}
- .topbar{padding:15px}
-}
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--bg:#f3f6fb;--panel:#fff;--nav:#14243b;--primary:#2563eb;--text:#172033;--muted:#718096;--line:#e4eaf2;--green:#0d9668;--red:#dc4545;--orange:#d58a18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Vazirmatn,Tahoma,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:var(--primary);color:white}
+button.secondary{background:#eaf0fa;color:#243b60}button.danger{background:#feecec;color:#b42323}button.success{background:#e3f8ef;color:#08784f}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+label{font-size:12px;color:var(--muted);display:block;margin:8px 0 5px}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.sidebar{background:var(--nav);color:white;padding:22px 14px}
+.brand{font-size:23px;font-weight:800;padding:5px 12px 24px}.brand small{display:block;font-size:11px;color:#aab9d0;font-weight:400}
+.nav button{display:block;width:100%;text-align:right;margin:4px 0;background:transparent;color:#c8d3e2;padding:12px}
+.nav button.active,.nav button:hover{background:#263b59;color:white}
+.userbox{border-top:1px solid #33445d;margin-top:25px;padding:16px 8px;font-size:12px;color:#c8d3e2}
+main{min-width:0}.top{height:68px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+.content{padding:25px;max-width:1500px;margin:auto}.page-title{font-size:22px;font-weight:800;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px}
+.kpi{font-size:27px;font-weight:800;margin-top:8px}.muted{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+table{width:100%;border-collapse:collapse;background:white;font-size:13px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{background:#f7f9fc;color:#53627a;font-weight:700}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;background:#edf2fa;color:#40516b}
+.badge.green{background:#e4f7ee;color:#08784f}.badge.orange{background:#fff3dd;color:#a86600}.badge.red{background:#feecec;color:#b42323}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.modal{position:fixed;inset:0;background:#14243b88;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modalbox{background:white;border-radius:16px;padding:22px;width:min(650px,100%);max-height:90vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.notice{padding:12px;border-radius:10px;background:#eff6ff;color:#254d88;font-size:12px;margin:12px 0}
+.hidden{display:none!important}.actions{display:flex;gap:6px;flex-wrap:wrap}
+canvas{width:100%;height:230px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.loginbox{width:min(450px,100%);background:white;border:1px solid var(--line);padding:30px;border-radius:18px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{padding:10px}.brand{padding:8px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.userbox{display:none}.grid{grid-template-columns:repeat(2,1fr)}.content{padding:15px}}
+@media(max-width:520px){.grid,.formgrid{grid-template-columns:1fr}.top{padding:0 12px}}
+@media print{.sidebar,.top,.toolbar,.no-print{display:none!important}.app{display:block}.content{padding:0}.card{break-inside:avoid}}
 </style>
 </head>
 <body>
+<div id="root"></div>
+<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><b id="modalTitle">فرم</b><button class="secondary" onclick="closeModal()">بستن</button></div><div id="modalBody"></div></div></div>
 
-<div class="app">
-<aside class="sidebar">
- <div class="logo">
-  مام
-  <small>سامانه جامع مدیریت ارزیابی عملکرد</small>
- </div>
- <nav class="nav">
-  <button class="active" data-page="dashboard">▦ داشبورد مدیریتی</button>
-  <button data-page="employees">♙ مدیریت کارکنان</button>
-  <button data-page="units">▤ واحدهای سازمانی</button>
-  <button data-page="indicators">◎ شاخص‌های ارزیابی</button>
-  <button data-page="evaluations">✓ ارزیابی عملکرد</button>
-  <button data-page="reports">▥ گزارش‌ها و رتبه‌بندی</button>
-  <button data-page="settings">⚙ تنظیمات و پشتیبان‌گیری</button>
- </nav>
-</aside>
-
-<main class="main">
- <header class="topbar">
-  <h2 id="pageHeading">داشبورد مدیریتی</h2>
-  <span id="yearLabel">سال ارزیابی ۱۴۰۵</span>
- </header>
- <div class="container" id="appContent">
-  <div class="empty">سامانه در حال آماده‌سازی است...</div>
- </div>
-</main>
-</div>
-
-<div class="modal-bg" id="modal">
- <div class="modal">
-  <h3 id="modalTitle"></h3>
-  <div id="modalContent"></div>
- </div>
-</div>
-
-<input type="file" id="restoreInput" accept=".json" hidden>
-</body>
- </html>
-
- <script>
+<script>
 "use strict";
 
-/* پایگاه داده محلی سامانه مام */
-const DB_KEY = "mam_performance_system_v1";
+/* -------------------- تنظیمات و نقش‌ها -------------------- */
 
-const defaultData = {
- year: 1405,
- employees: [],
- units: [],
- indicators: [],
- evaluations: []
+const ROLE={
+ admin:"مدیر سامانه",
+ owner:"مالک / مدیر ارشد",
+ central:"مدیر ارزیابی مرکزی",
+ secretary:"کارشناس دبیرخانه",
+ indicator:"مالک شاخص",
+ source:"مسئول داده منبع",
+ unitManager:"مدیر واحد",
+ unitExpert:"کارشناس واحد",
+ reviewer:"ناظر ستادی / تخصصی",
+ hr:"مدیر منابع انسانی",
+ auditor:"حسابرس / بازرس",
+ observer:"مشاهده‌گر ارشد",
+ self:"کاربر شخصی"
 };
 
-let db = loadDB();
-let currentPage = "dashboard";
-let modalSaveHandler = null;
+const PERMISSIONS={
+ admin:["users","settings","audit","units","employees","indicators","periods"],
+ owner:["dashboard","reports","approve","publish"],
+ central:["dashboard","periods","indicators","weights","units","sources","evaluations","calculate","reports","approve","publish","audit"],
+ secretary:["dashboard","employees","units","evaluations","reports","workflow"],
+ indicator:["indicators","sources","reports"],
+ source:["sources","evaluations"],
+ unitManager:["dashboard","unitView","evaluations","approveUnit","reports","workflow"],
+ unitExpert:["unitView","evaluations"],
+ reviewer:["dashboard","unitView","reports","review","audit"],
+ hr:["employees","units"],
+ auditor:["audit","reports","unitView"],
+ observer:["dashboard","reports","unitView"],
+ self:["selfView"]
+};
+
+const STORE="mam_complete_local_v1";
+
+const initial={
+ year:1405,
+ currentUser:null,
+ users:[
+  {id:"u1",name:"مدیر سامانه",username:"admin",password:"1234",role:"admin",scope:"*"},
+  {id:"u2",name:"مدیر ارزیابی",username:"central",password:"1234",role:"central",scope:"*"},
+  {id:"u3",name:"مدیر واحد نمونه",username:"manager",password:"1234",role:"unitManager",scope:"U1"},
+  {id:"u4",name:"کارشناس واحد نمونه",username:"expert",password:"1234",role:"unitExpert",scope:"U1"},
+  {id:"u5",name:"حسابرس",username:"audit",password:"1234",role:"auditor",scope:"*"},
+  {id:"u6",name:"مدیر ارشد",username:"owner",password:"1234",role:"owner",scope:"*"}
+ ],
+ units:[
+  {id:"U1",code:"1001",name:"اداره برنامه‌ریزی",type:"اداره",parent:"",group:"ادارات",manager:"مدیر واحد نمونه",factor:1},
+  {id:"U2",code:"1002",name:"اداره فناوری اطلاعات",type:"اداره",parent:"",group:"ادارات",manager:"",factor:1},
+  {id:"U3",code:"2001",name:"اداره کل منابع انسانی",type:"اداره کل",parent:"",group:"ادارات کل",manager:"",factor:1}
+ ],
+ employees:[
+  {id:"E1",code:"00125",name:"کارمند نمونه",title:"کارشناس",unit:"U1",active:true}
+ ],
+ indicators:[
+  {id:"I1",code:"IND01",name:"میزان دیجیتال‌سازی فرآیندها",axis:"هوشمندسازی",weight:20,active:true},
+  {id:"I2",code:"IND02",name:"درصد فرآیندهای دارای دستورالعمل",axis:"شفاف‌سازی",weight:15,active:true},
+  {id:"I3",code:"IND03",name:"بهره‌وری نیروی انسانی",axis:"کارآمدسازی",weight:20,active:true},
+  {id:"I4",code:"IND04",name:"رضایت شغلی کارکنان",axis:"کارآمدسازی",weight:15,active:true},
+  {id:"I5",code:"IND05",name:"میزان استمرار خدمات",axis:"تاب‌آوری",weight:15,active:true},
+  {id:"I6",code:"IND06",name:"جانشین‌پروری",axis:"تاب‌آوری",weight:15,active:true}
+ ],
+ evaluations:[],
+ logs:[],
+ periods:[{id:"P1405",title:"ارزیابی سال ۱۴۰۵",year:1405,status:"فعال"}]
+};
+
+let db=loadDB();
+let page="dashboard";
 
 function loadDB(){
  try{
-  const saved = localStorage.getItem(DB_KEY);
-  if(!saved) return structuredClone(defaultData);
-  const parsed = JSON.parse(saved);
-  return {...structuredClone(defaultData),...parsed};
- }catch(e){
-  return structuredClone(defaultData);
+  const x=JSON.parse(localStorage.getItem(STORE));
+  if(x && x.users && x.units && x.evaluations)return x;
+ }catch(e){}
+ return structuredClone(initial);
+}
+function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
+function uid(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function current(){return db.users.find(x=>x.id===db.currentUser)}
+function can(permission){
+ const u=current();
+ return !!u && (PERMISSIONS[u.role]||[]).includes(permission);
+}
+function scopeUnits(){
+ const u=current();
+ if(!u)return [];
+ if(u.scope==="*")return db.units.map(x=>x.id);
+ return db.units.filter(x=>x.id===u.scope || isChild(x.id,u.scope)).map(x=>x.id);
+}
+function isChild(id,parent){
+ let x=db.units.find(a=>a.id===id),n=0;
+ while(x&&x.parent&&n++<20){
+  if(x.parent===parent)return true;
+  x=db.units.find(a=>a.id===x.parent);
  }
+ return false;
 }
-
-function saveDB(){
- localStorage.setItem(DB_KEY,JSON.stringify(db));
+function inScope(unitId){return scopeUnits().includes(unitId)}
+function permittedEval(e){
+ if(!e)return false;
+ if(current()?.role==="admin")return false;
+ if(current()?.scope==="*")return true;
+ return inScope(e.unit);
 }
-
-function uid(){
- return "MAM-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+function log(action,detail){
+ db.logs.unshift({id:uid("L"),user:current()?.name||"سیستم",action,detail,time:new Date().toLocaleString("fa-IR")});
+ db.logs=db.logs.slice(0,1000);saveDB();
 }
-
-function esc(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function requirePermission(p){
+ if(!can(p)){alert("شما مجوز انجام این عملیات را ندارید.");return false}
+ return true;
 }
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function unitName(id){return db.units.find(x=>x.id===id)?.name||"—"}
+function roleName(r){return ROLE[r]||r}
+function fmt(n){return Number(n||0).toLocaleString("fa-IR",{maximumFractionDigits:2})}
 
-function number(value){
- const n=Number(value);
- return Number.isFinite(n)?n:0;
+/* -------------------- ورود -------------------- */
+
+function renderLogin(){
+ document.getElementById("root").innerHTML=`
+ <div class="login"><div class="loginbox">
+ <h1>مام</h1><p class="muted">سامانه جامع ارزیابی عملکرد سازمانی</p>
+ <div class="notice">نسخه محلی آزمایشی — حساب‌های نمونه فقط برای تست هستند.</div>
+ <label>نام کاربری</label><input id="loginUser" placeholder="مثلاً central">
+ <label>رمز عبور</label><input id="loginPass" type="password" placeholder="رمز عبور">
+ <button style="width:100%;margin-top:16px" onclick="login()">ورود به سامانه</button>
+ <hr><small class="muted">حساب‌های آزمایشی: admin، central، manager، expert، audit، owner — رمز همه 1234</small>
+ </div></div>`;
 }
-
-function faNumber(value){
- return Number(value).toLocaleString("fa-IR");
+function login(){
+ const username=document.getElementById("loginUser").value.trim();
+ const password=document.getElementById("loginPass").value;
+ const u=db.users.find(x=>x.username===username&&x.password===password&&x.active!==false);
+ if(!u){alert("نام کاربری یا رمز عبور صحیح نیست.");return}
+ db.currentUser=u.id;saveDB();log("ورود","ورود به سامانه");render();
 }
+function logout(){log("خروج","خروج از سامانه");db.currentUser=null;saveDB();renderLogin()}
 
-function getUnit(id){
- return db.units.find(x=>x.id===id);
+/* -------------------- پوسته و ناوبری -------------------- */
+
+const NAV=[
+ ["dashboard","داشبورد","dashboard"],
+ ["employees","کارکنان","employees"],
+ ["units","واحدهای سازمانی","units"],
+ ["indicators","بانک شاخص‌ها","indicators"],
+ ["evaluations","ثبت ارزیابی","evaluations"],
+ ["workflow","گردش کار و تأییدها","workflow"],
+ ["reports","گزارش‌ها و رتبه‌بندی","reports"],
+ ["users","کاربران و نقش‌ها","users"],
+ ["audit","سوابق ممیزی","audit"],
+ ["settings","پشتیبان‌گیری و تنظیمات","settings"]
+];
+function allowedPage(p){
+ const map={dashboard:"dashboard",employees:"employees",units:"units",indicators:"indicators",evaluations:"evaluations",workflow:"workflow",reports:"reports",users:"users",audit:"audit",settings:"settings"};
+ return can(map[p]);
 }
-
-function getEmployee(id){
- return db.employees.find(x=>x.id===id);
-}
-
-function getIndicator(id){
- return db.indicators.find(x=>x.id===id);
-}
-
-function showPage(page){
- currentPage=page;
- document.querySelectorAll(".nav button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===page);
- });
- const headings={
-  dashboard:"داشبورد مدیریتی",
-  employees:"مدیریت کارکنان",
-  units:"مدیریت واحدهای سازمانی",
-  indicators:"شاخص‌های ارزیابی",
-  evaluations:"ثبت ارزیابی عملکرد",
-  reports:"گزارش‌ها و رتبه‌بندی",
-  settings:"تنظیمات سامانه"
- };
- document.getElementById("pageHeading").textContent=headings[page]||"سامانه مام";
+function render(){
+ if(!current()){renderLogin();return}
+ const u=current();
+ document.getElementById("root").innerHTML=`
+ <div class="app">
+ <aside class="sidebar">
+  <div class="brand">مام <small>سامانه ارزیابی عملکرد سازمانی</small></div>
+  <div class="nav">${NAV.filter(n=>allowedPage(n[0])).map(n=>`<button class="${page===n[0]?"active":""}" onclick="go('${n[0]}')">${n[1]}</button>`).join("")}</div>
+  <div class="userbox">${esc(u.name)}<br>${esc(roleName(u.role))}<br>محدوده: ${u.scope==="*"?"کل سازمان":esc(unitName(u.scope))}<br><br><button class="secondary" onclick="logout()">خروج</button></div>
+ </aside>
+ <main><div class="top"><b>${esc(roleName(u.role))}</b><span class="muted">دوره ارزیابی ${fmt(db.year)}</span></div>
+ <div class="content" id="view"></div></main>
+ </div>`;
  renderPage();
 }
-
-document.querySelectorAll(".nav button").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.page));
-});
-
+function go(p){if(!allowedPage(p)){alert("دسترسی به این بخش برای نقش شما تعریف نشده است.");return}page=p;render()}
+function title(t,s=""){return `<h2 class="page-title">${t}</h2><div class="sub">${s}</div>`}
+function btn(t,fn,cls=""){return `<button class="${cls}" onclick="${fn}">${t}</button>`}
 function renderPage(){
- const root=document.getElementById("appContent");
- const pages={
-  dashboard:renderDashboard,
-  employees:renderEmployees,
-  units:renderUnits,
-  indicators:renderIndicators,
-  evaluations:renderEvaluations,
-  reports:renderReports,
-  settings:renderSettings
- };
- root.innerHTML=(pages[currentPage]||renderDashboard)();
+ const el=document.getElementById("view");
+ const pages={dashboard:renderDashboard,employees:renderEmployees,units:renderUnits,indicators:renderIndicators,evaluations:renderEvaluations,workflow:renderWorkflow,reports:renderReports,users:renderUsers,audit:renderAudit,settings:renderSettings};
+ el.innerHTML=(pages[page]||renderDashboard)();
+ if(page==="dashboard")drawDashboardChart();
 }
 
-function statCard(label,value,description){
- return `<div class="card">
-  <div class="stat-label">${label}</div>
-  <div class="stat-number">${value}</div>
-  <div class="muted">${description}</div>
- </div>`;
-}
+/* -------------------- داشبورد -------------------- */
 
+function visibleEvaluations(){
+ return db.evaluations.filter(e=>permittedEval(e) && (current()?.role!=="admin"));
+}
+function calc(e){
+ const vals=e.values||{};
+ let sum=0,w=0,count=0;
+ for(const i of db.indicators.filter(x=>x.active)){
+  const v=vals[i.id];
+  if(v===null||v===undefined||v===""||!Number.isFinite(Number(v)))continue;
+  const weight=Number(i.weight)||0;
+  sum+=Number(v)*weight;w+=weight;count++;
+ }
+ return {score:w?sum/w:null,completion:db.indicators.filter(x=>x.active).length?count/db.indicators.filter(x=>x.active).length*100:0,count};
+}
 function renderDashboard(){
- const totalEmployees=db.employees.length;
- const totalUnits=db.units.length;
- const totalIndicators=db.indicators.length;
- const totalEvaluations=db.evaluations.length;
- const results=db.evaluations.map(e=>calculateResult(e.id)).filter(x=>x&&x.score!==null);
- const average=results.length?
-  results.reduce((s,x)=>s+x.score,0)/results.length:0;
-
- const groups=[
-  {label:"عالی",min:90,max:101,color:"#16a34a"},
-  {label:"خوب",min:75,max:90,color:"#2563eb"},
-  {label:"متوسط",min:60,max:75,color:"#d97706"},
-  {label:"نیازمند بهبود",min:0,max:60,color:"#dc2626"}
- ];
-
- const groupHtml=groups.map(g=>{
-  const count=results.filter(x=>x.score>=g.min&&x.score<g.max).length;
-  const percent=results.length?count/results.length*100:0;
-  return `<div style="margin:15px 0">
-   <div style="display:flex;justify-content:space-between;margin-bottom:7px">
-    <span>${g.label}</span><b>${faNumber(count)}</b>
-   </div>
-   <div class="progress"><span style="width:${percent}%;background:${g.color}"></span></div>
-  </div>`;
- }).join("");
-
- const recent=db.evaluations.slice(-5).reverse();
-
- return `
- <div class="page-title">
-  <div><h1>داشبورد مدیریتی مام</h1>
-  <div class="muted">نمای کلی وضعیت ارزیابی عملکرد سازمان در سال ${faNumber(db.year)}</div></div>
-  <button class="btn" onclick="showPage('evaluations')">+ ثبت ارزیابی جدید</button>
- </div>
-
- <div class="notice">
-  اطلاعات این داشبورد از داده‌های ثبت‌شده در همین مرورگر محاسبه می‌شود.
-  برای شروع، ابتدا واحدها، کارکنان و شاخص‌ها را تعریف کنید.
- </div>
-
- <div class="cards">
-  ${statCard("تعداد کارکنان",faNumber(totalEmployees),"کارکنان ثبت‌شده")}
-  ${statCard("واحدهای سازمانی",faNumber(totalUnits),"واحدهای تعریف‌شده")}
-  ${statCard("شاخص‌های ارزیابی",faNumber(totalIndicators),"شاخص‌های فعال و ثبت‌شده")}
-  ${statCard("ارزیابی‌های ثبت‌شده",faNumber(totalEvaluations),"کل سوابق ارزیابی")}
- </div>
-
- <div class="grid-two">
-  <div class="card">
-   <h3>میانگین امتیاز ارزیابی‌ها</h3>
-   <div class="stat-number">${results.length?faNumber(average.toFixed(2)):"—"}</div>
-   <div class="muted">از ۱۰۰ امتیاز؛ بر اساس ارزیابی‌های دارای داده</div>
-  </div>
-  <div class="card">
-   <h3>توزیع سطوح عملکرد</h3>
-   ${groupHtml}
-  </div>
- </div>
-
- <div class="card">
-  <h3>آخرین ارزیابی‌های ثبت‌شده</h3>
-  ${recent.length?`
-   <div class="table-wrap"><table>
-   <thead><tr><th>کارمند</th><th>تاریخ</th><th>امتیاز</th></tr></thead>
-   <tbody>${recent.map(e=>{
-    const emp=getEmployee(e.employeeId);
-    const result=calculateResult(e.id);
-    return `<tr>
-     <td>${esc(emp?.name||"کارمند حذف‌شده")}</td>
-     <td>${esc(e.date||"—")}</td>
-     <td>${result.score===null?"فاقد داده":faNumber(result.score)}</td>
-    </tr>`;
-   }).join("")}</tbody></table></div>`:
-   `<div class="empty">هنوز ارزیابی‌ای ثبت نشده است.</div>`}
- </div>`;
+ const ev=visibleEvaluations(),done=ev.filter(e=>e.status==="approved");
+ const scores=done.map(e=>calc(e).score).filter(x=>x!==null);
+ const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
+ const employees=db.employees.filter(e=>current()?.scope==="*"||inScope(e.unit));
+ const units=db.units.filter(u=>current()?.scope==="*"||inScope(u.id));
+ return title("داشبورد مدیریتی","نمای کلی وضعیت ارزیابی در محدوده دسترسی شما")+
+ `<div class="grid">
+ <div class="card"><div class="muted">کارکنان</div><div class="kpi">${fmt(employees.length)}</div></div>
+ <div class="card"><div class="muted">واحدهای قابل مشاهده</div><div class="kpi">${fmt(units.length)}</div></div>
+ <div class="card"><div class="muted">ارزیابی‌های ثبت‌شده</div><div class="kpi">${fmt(ev.length)}</div></div>
+ <div class="card"><div class="muted">میانگین ارزیابی‌های تأییدشده</div><div class="kpi">${scores.length?fmt(avg):"—"}</div></div></div>
+ <div class="grid" style="grid-template-columns:1.4fr 1fr">
+ <div class="card"><b>توزیع وضعیت ارزیابی‌ها</b><canvas id="dashChart"></canvas></div>
+ <div class="card"><b>وضعیت گردش کار</b><p>پیش‌نویس: ${ev.filter(x=>x.status==="draft").length}</p><p>ارسال‌شده: ${ev.filter(x=>x.status==="submitted").length}</p><p>برگشت‌خورده: ${ev.filter(x=>x.status==="returned").length}</p><p>تأییدشده: ${done.length}</p></div></div>
+ <div class="card"><b>آخرین ارزیابی‌ها</b>${table(["واحد","دوره","وضعیت","امتیاز"],ev.slice(0,8).map(e=>[unitName(e.unit),e.year,statusBadge(e.status),scoreText(e)]))}</div>`;
 }
+function drawDashboardChart(){
+ const c=document.getElementById("dashChart");if(!c)return;
+ const ctx=c.getContext("2d"),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=230;
+ c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
+ const vals=["draft","submitted","returned","approved"].map(s=>db.evaluations.filter(e=>permittedEval(e)&&e.status===s).length);
+ const names=["پیش‌نویس","ارسال","برگشت","تأیید"];
+ const max=Math.max(1,...vals);
+ vals.forEach((v,i)=>{let x=20+i* (w-50)/4;let bh=v/max*145;ctx.fillStyle=["#94a3b8","#3b82f6","#e59a2a","#0d9668"][i];ctx.fillRect(x,170-bh,34,bh);ctx.fillStyle="#53627a";ctx.font="12px Vazirmatn";ctx.fillText(names[i],x-8,195);ctx.fillText(String(v),x+8,160-bh)});
+}
+
+/* -------------------- جدول عمومی -------------------- */
+
+function table(headers,rows){
+ return `<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(x=>`<td>${x??"—"}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="${headers.length}" class="muted">اطلاعاتی وجود ندارد.</td></tr>`}</tbody></table></div>`;
+}
+function statusBadge(s){
+ const m={draft:["پیش‌نویس",""],submitted:["ارسال‌شده","orange"],returned:["برگشت برای اصلاح","red"],approved:["تأیید نهایی","green"],rejected:["رد شده","red"]};
+ const x=m[s]||[s,""];return `<span class="badge ${x[1]}">${x[0]}</span>`;
+}
+function scoreText(e){const x=calc(e).score;return x===null?"فاقد داده":fmt(x)}
+
+/* -------------------- کارکنان -------------------- */
 
 function renderEmployees(){
- return `
- <div class="page-title">
-  <div><h1>مدیریت کارکنان</h1><div class="muted">ثبت و مدیریت اطلاعات کارکنان سازمان</div></div>
-  <button class="btn" onclick="openEmployeeForm()">+ افزودن کارمند</button>
- </div>
- <div class="toolbar">
-  <input id="employeeSearch" placeholder="جستجوی نام، کد یا سمت..." oninput="filterEmployees()" style="flex:1;min-width:180px">
-  <select id="employeeUnitFilter" onchange="filterEmployees()">
-   <option value="">همه واحدها</option>
-   ${db.units.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join("")}
-  </select>
- </div>
- <div class="table-wrap" id="employeeTable">${employeeTable(db.employees)}</div>`;
+ const list=db.employees.filter(e=>current()?.scope==="*"||inScope(e.unit));
+ return title("مدیریت کارکنان","ثبت و نگهداری اطلاعات پایه کارکنان")+
+ `<div class="toolbar">${can("employees")?btn("افزودن کارمند","employeeForm()"):""}${btn("خروجی CSV","exportCSV('employees')","secondary")}</div>`+
+ table(["کد پرسنلی","نام","سمت","واحد","وضعیت","عملیات"],list.map(e=>[
+ esc(e.code),esc(e.name),esc(e.title),esc(unitName(e.unit)),e.active?"فعال":"غیرفعال",
+ can("employees")?`<div class="actions">${btn("ویرایش",`employeeForm('${e.id}')`,"secondary")}${btn("حذف",`deleteItem('employees','${e.id}')`,"danger")}</div>`:"فقط مشاهده"
+ ]));
+}
+function employeeForm(id=""){
+ if(!requirePermission("employees"))return;
+ const e=db.employees.find(x=>x.id===id)||{code:"",name:"",title:"",unit:scopeUnits()[0]||"",active:true};
+ openModal("اطلاعات کارمند",`
+ <div class="formgrid">
+ <div><label>کد پرسنلی</label><input id="f_code" value="${esc(e.code)}"></div>
+ <div><label>نام و نام خانوادگی</label><input id="f_name" value="${esc(e.name)}"></div>
+ <div><label>سمت</label><input id="f_title" value="${esc(e.title)}"></div>
+ <div><label>واحد</label><select id="f_unit">${db.units.filter(x=>current()?.scope==="*"||inScope(x.id)).map(x=>`<option value="${x.id}" ${e.unit===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ </div><br><button onclick="saveEmployee('${id}')">ذخیره</button>`);
+}
+function saveEmployee(id){
+ const x={id:id||uid("E"),code:document.getElementById("f_code").value.trim(),name:document.getElementById("f_name").value.trim(),title:document.getElementById("f_title").value.trim(),unit:document.getElementById("f_unit").value,active:true};
+ if(!x.code||!x.name||!x.unit){alert("فیلدهای ضروری را تکمیل کنید.");return}
+ if(db.employees.some(e=>e.code===x.code&&e.id!==id)){alert("کد پرسنلی تکراری است.");return}
+ if(id)db.employees=db.employees.map(e=>e.id===id?x:e);else db.employees.push(x);
+ saveDB();log("ثبت/ویرایش کارمند",x.code);closeModal();renderPage();
 }
 
-function employeeTable(list){
- if(!list.length)return `<div class="empty">کارمندی ثبت نشده است.</div>`;
- return `<table><thead><tr>
- <th>کد پرسنلی</th><th>نام و نام خانوادگی</th><th>واحد</th>
- <th>سمت</th><th>وضعیت</th><th>عملیات</th>
- </tr></thead><tbody>${list.map(e=>`
- <tr>
-  <td>${esc(e.code||"—")}</td>
-  <td>${esc(e.name)}</td>
-  <td>${esc(getUnit(e.unitId)?.name||"—")}</td>
-  <td>${esc(e.position||"—")}</td>
-  <td><span class="badge ${e.active===false?"red":"green"}">${e.active===false?"غیرفعال":"فعال"}</span></td>
-  <td>
-   <button class="btn btn-secondary" onclick="openEmployeeForm('${e.id}')">ویرایش</button>
-   <button class="btn btn-danger" onclick="deleteEmployee('${e.id}')">حذف</button>
-  </td>
- </tr>`).join("")}</tbody></table>`;
-}
-
-function filterEmployees(){
- const q=(document.getElementById("employeeSearch")?.value||"").trim().toLowerCase();
- const unit=document.getElementById("employeeUnitFilter")?.value||"";
- const list=db.employees.filter(e=>
-  (!q||[e.name,e.code,e.position].some(v=>String(v||"").toLowerCase().includes(q)))&&
-  (!unit||e.unitId===unit)
- );
- document.getElementById("employeeTable").innerHTML=employeeTable(list);
-}
+/* -------------------- واحدها -------------------- */
 
 function renderUnits(){
- return `
- <div class="page-title">
-  <div><h1>واحدهای سازمانی</h1><div class="muted">تعریف ساختار و دسته‌بندی واحدها</div></div>
-  <button class="btn" onclick="openUnitForm()">+ افزودن واحد</button>
- </div>
- <div class="table-wrap">
- <table><thead><tr><th>نام واحد</th><th>نوع واحد</th><th>تعداد کارکنان</th><th>ضریب ویژه</th><th>عملیات</th></tr></thead>
- <tbody>${db.units.length?db.units.map(u=>`
- <tr>
-  <td>${esc(u.name)}</td>
-  <td>${esc(u.type||"—")}</td>
-  <td>${faNumber(db.employees.filter(e=>e.unitId===u.id).length)}</td>
-  <td>${esc(u.coefficient??1)}</td>
-  <td>
-   <button class="btn btn-secondary" onclick="openUnitForm('${u.id}')">ویرایش</button>
-   <button class="btn btn-danger" onclick="deleteUnit('${u.id}')">حذف</button>
-  </td>
- </tr>`).join(""):`<tr><td colspan="5" class="empty">واحدی ثبت نشده است.</td></tr>`}</tbody></table></div>`;
+ const list=db.units.filter(u=>current()?.scope==="*"||inScope(u.id));
+ return title("واحدهای سازمانی","ساختار و گروه‌بندی واحدها")+
+ `<div class="toolbar">${can("units")?btn("افزودن واحد","unitForm()"):""}</div>`+
+ table(["کد","نام واحد","نوع","واحد والد","گروه هم‌نوع","ضریب","عملیات"],list.map(u=>[
+ esc(u.code),esc(u.name),esc(u.type),esc(unitName(u.parent)),esc(u.group),fmt(u.factor),
+ can("units")?`<div class="actions">${btn("ویرایش",`unitForm('${u.id}')`,"secondary")}${btn("حذف",`deleteItem('units','${u.id}')`,"danger")}</div>`:"فقط مشاهده"
+ ]));
 }
+function unitForm(id=""){
+ if(!requirePermission("units"))return;
+ const u=db.units.find(x=>x.id===id)||{code:"",name:"",type:"اداره",parent:"",group:"ادارات",factor:1};
+ openModal("تعریف واحد",`<div class="formgrid">
+ <div><label>کد واحد</label><input id="u_code" value="${esc(u.code)}"></div>
+ <div><label>نام واحد</label><input id="u_name" value="${esc(u.name)}"></div>
+ <div><label>نوع واحد</label><select id="u_type">${["معاونت","اداره کل","اداره","اداره خدمات‌رسان"].map(x=>`<option ${u.type===x?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label>واحد والد</label><select id="u_parent"><option value="">بدون والد</option>${db.units.filter(x=>x.id!==id).map(x=>`<option value="${x.id}" ${u.parent===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ <div><label>گروه مقایسه هم‌نوع</label><input id="u_group" value="${esc(u.group)}"></div>
+ <div><label>ضریب ویژه واحد</label><input id="u_factor" type="number" step=".01" value="${u.factor}"></div>
+ </div><br><button onclick="saveUnit('${id}')">ذخیره</button>`);
+}
+function saveUnit(id){
+ const x={id:id||uid("U"),code:document.getElementById("u_code").value.trim(),name:document.getElementById("u_name").value.trim(),type:document.getElementById("u_type").value,parent:document.getElementById("u_parent").value,group:document.getElementById("u_group").value.trim(),factor:Number(document.getElementById("u_factor").value)||1};
+ if(!x.code||!x.name){alert("کد و نام واحد الزامی است.");return}
+ if(db.units.some(u=>u.code===x.code&&u.id!==id)){alert("کد واحد تکراری است.");return}
+ if(id)db.units=db.units.map(u=>u.id===id?x:u);else db.units.push(x);
+ saveDB();log("ثبت/ویرایش واحد",x.name);closeModal();renderPage();
+}
+
+/* -------------------- شاخص‌ها و وزن‌ها -------------------- */
 
 function renderIndicators(){
- return `
- <div class="page-title">
-  <div><h1>شاخص‌های ارزیابی</h1><div class="muted">تعریف شاخص، وزن و دامنه امتیاز</div></div>
-  <button class="btn" onclick="openIndicatorForm()">+ افزودن شاخص</button>
- </div>
- <div class="notice">
-  وزن شاخص‌ها در این نسخه به‌صورت درصدی ثبت می‌شود.
-  در محاسبه، وزن شاخص‌های دارای داده مجدداً متناسب‌سازی می‌شود.
- </div>
- <div class="table-wrap">
- <table><thead><tr><th>عنوان شاخص</th><th>دسته‌بندی</th><th>وزن (%)</th><th>حداقل</th><th>حداکثر</th><th>عملیات</th></tr></thead>
- <tbody>${db.indicators.length?db.indicators.map(i=>`
- <tr>
-  <td>${esc(i.name)}</td>
-  <td>${esc(i.category||"عمومی")}</td>
-  <td>${faNumber(i.weight)}</td>
-  <td>${faNumber(i.min)}</td>
-  <td>${faNumber(i.max)}</td>
-  <td>
-   <button class="btn btn-secondary" onclick="openIndicatorForm('${i.id}')">ویرایش</button>
-   <button class="btn btn-danger" onclick="deleteIndicator('${i.id}')">حذف</button>
-  </td>
- </tr>`).join(""):`<tr><td colspan="6" class="empty">شاخصی تعریف نشده است.</td></tr>`}</tbody></table></div>`;
+ return title("بانک شاخص‌ها","تعریف شاخص، محور، وزن و وضعیت فعال بودن")+
+ `<div class="toolbar">${can("indicators")?btn("افزودن شاخص","indicatorForm()"):""}</div>`+
+ table(["کد","عنوان شاخص","محور","وزن","وضعیت","عملیات"],db.indicators.map(i=>[
+ esc(i.code),esc(i.name),esc(i.axis),fmt(i.weight)+"٪",i.active?"فعال":"غیرفعال",
+ can("indicators")?`<div class="actions">${btn("ویرایش",`indicatorForm('${i.id}')`,"secondary")}${btn("حذف",`deleteItem('indicators','${i.id}')`,"danger")}</div>`:"فقط مشاهده"
+ ]));
 }
+function indicatorForm(id=""){
+ if(!requirePermission("indicators"))return;
+ const i=db.indicators.find(x=>x.id===id)||{code:"",name:"",axis:"کارآمدسازی",weight:0,active:true};
+ openModal("تعریف شاخص",`<div class="formgrid">
+ <div><label>کد شاخص</label><input id="i_code" value="${esc(i.code)}"></div>
+ <div><label>عنوان شاخص</label><input id="i_name" value="${esc(i.name)}"></div>
+ <div><label>محور</label><input id="i_axis" value="${esc(i.axis)}"></div>
+ <div><label>وزن پایه (درصد)</label><input id="i_weight" type="number" min="0" max="100" step=".1" value="${i.weight}"></div>
+ </div><br><button onclick="saveIndicator('${id}')">ذخیره</button>`);
+}
+function saveIndicator(id){
+ const x={id:id||uid("I"),code:document.getElementById("i_code").value.trim(),name:document.getElementById("i_name").value.trim(),axis:document.getElementById("i_axis").value.trim(),weight:Number(document.getElementById("i_weight").value),active:true};
+ if(!x.code||!x.name||x.weight<0){alert("اطلاعات شاخص معتبر نیست.");return}
+ if(db.indicators.some(i=>i.code===x.code&&i.id!==id)){alert("کد شاخص تکراری است.");return}
+ if(id)db.indicators=db.indicators.map(i=>i.id===id?x:i);else db.indicators.push(x);
+ saveDB();log("تعریف شاخص",x.name);closeModal();renderPage();
+}
+
+/* -------------------- ارزیابی -------------------- */
 
 function renderEvaluations(){
- return `
- <div class="page-title">
-  <div><h1>ارزیابی عملکرد</h1><div class="muted">ثبت امتیازات و مشاهده سوابق ارزیابی</div></div>
-  <button class="btn" onclick="openEvaluationForm()">+ ثبت ارزیابی</button>
- </div>
- <div class="table-wrap">
- <table><thead><tr><th>کارمند</th><th>واحد</th><th>تاریخ</th><th>دوره</th><th>امتیاز نهایی</th><th>عملیات</th></tr></thead>
- <tbody>${db.evaluations.length?db.evaluations.slice().reverse().map(e=>{
-  const emp=getEmployee(e.employeeId);
-  const result=calculateResult(e.id);
-  return `<tr>
-   <td>${esc(emp?.name||"کارمند حذف‌شده")}</td>
-   <td>${esc(getUnit(emp?.unitId)?.name||"—")}</td>
-   <td>${esc(e.date||"—")}</td>
-   <td>${esc(e.period||"—")}</td>
-   <td>${result.score===null?"فاقد داده":faNumber(result.score)}</td>
-   <td>
-    <button class="btn btn-secondary" onclick="openEvaluationForm('${e.id}')">مشاهده / ویرایش</button>
-    <button class="btn btn-danger" onclick="deleteEvaluation('${e.id}')">حذف</button>
-   </td>
-  </tr>`;
- }).join(""):`<tr><td colspan="6" class="empty">ارزیابی‌ای ثبت نشده است.</td></tr>`}</tbody></table></div>`;
+ const list=db.evaluations.filter(e=>permittedEval(e));
+ return title("ثبت و مدیریت ارزیابی","داده خالی به‌عنوان صفر محاسبه نمی‌شود.")+
+ `<div class="toolbar">${can("evaluations")?btn("ثبت ارزیابی جدید","evaluationForm()"):""}</div>`+
+ table(["واحد","سال","ثبت‌کننده","تکمیل داده","امتیاز","وضعیت","عملیات"],list.map(e=>{
+ const c=calc(e);
+ return [esc(unitName(e.unit)),fmt(e.year),esc(e.createdBy),fmt(c.completion)+"٪",scoreText(e),statusBadge(e.status),
+ `<div class="actions">${btn("مشاهده",`viewEvaluation('${e.id}')`,"secondary")}${can("evaluations")&&["draft","returned"].includes(e.status)?btn("ویرایش",`evaluationForm('${e.id}')`,"secondary"):""}</div>`]
+ }));
 }
+function evaluationForm(id=""){
+ if(!requirePermission("evaluations"))return;
+ const e=db.evaluations.find(x=>x.id===id);
+ if(e&&!permittedEval(e)){alert("خارج از محدوده دسترسی شماست.");return}
+ if(e&&e.status==="approved"){alert("ارزیابی تأییدشده قابل ویرایش نیست.");return}
+ const unit=e?.unit||scopeUnits()[0]||"";
+ const vals=e?.values||{};
+ openModal("فرم ارزیابی",`
+ <label>واحد سازمانی</label><select id="e_unit" ${e?"disabled":""}>${db.units.filter(x=>inScope(x.id)).map(x=>`<option value="${x.id}" ${unit===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+ <div class="notice">برای شاخص فاقد داده، فیلد را خالی بگذارید. خالی بودن با نمره صفر متفاوت است.</div>
+ ${db.indicators.filter(i=>i.active).map(i=>`<label>${esc(i.name)} — وزن ${fmt(i.weight)}٪</label><input class="scoreInput" data-id="${i.id}" type="number" min="0" max="100" step=".01" placeholder="۰ تا ۱۰۰" value="${vals[i.id]??""}">`).join("")}
+ <label>توضیحات</label><textarea id="e_note">${esc(e?.note||"")}</textarea><br><br>
+ <button onclick="saveEvaluation('${id}')">ذخیره پیش‌نویس</button>`);
+}
+function saveEvaluation(id){
+ const old=db.evaluations.find(x=>x.id===id);
+ const unit=old?.unit||document.getElementById("e_unit").value;
+ if(!inScope(unit)){alert("واحد خارج از محدوده شماست.");return}
+ const values={};
+ document.querySelectorAll(".scoreInput").forEach(el=>{
+  const v=el.value.trim();
+  if(v!==""){
+   const n=Number(v);
+   if(!Number.isFinite(n)||n<0||n>100){throw new Error("نمره باید بین صفر تا ۱۰۰ باشد")}
+   values[el.dataset.id]=n;
+  }
+ });
+ const x={id:id||uid("V"),unit,year:db.year,values,note:document.getElementById("e_note").value,status:old?.status||"draft",createdBy:old?.createdBy||current().name,updatedAt:new Date().toISOString()};
+ if(old)db.evaluations=db.evaluations.map(a=>a.id===id?x:a);else db.evaluations.push(x);
+ saveDB();log("ذخیره ارزیابی",unitName(unit));closeModal();renderPage();
+}
+function viewEvaluation(id){
+ const e=db.evaluations.find(x=>x.id===id);
+ if(!e||!permittedEval(e)){alert("دسترسی ندارید.");return}
+ const rows=db.indicators.map(i=>[esc(i.name),fmt(i.weight)+"٪",e.values[i.id]===undefined?"فاقد داده":fmt(e.values[i.id])]);
+ openModal("مشاهده ارزیابی",`<p>واحد: ${esc(unitName(e.unit))}</p><p>وضعیت: ${statusBadge(e.status)}</p>${table(["شاخص","وزن","نمره"],rows)}<p>امتیاز: ${scoreText(e)}</p><p>توضیحات: ${esc(e.note)}</p>`);
+}
+
+/* -------------------- گردش کار -------------------- */
+
+function complete(e){return db.indicators.filter(i=>i.active).every(i=>e.values[i.id]!==undefined&&e.values[i.id]!==null&&e.values[i.id]!=="")}
+function workflowAction(id,action){
+ const e=db.evaluations.find(x=>x.id===id);
+ if(!e||!permittedEval(e))return alert("دسترسی ندارید.");
+ if(action==="submit"){
+  if(!["draft","returned"].includes(e.status))return alert("این وضعیت قابل ارسال نیست.");
+  if(!complete(e))return alert("برای ارسال، تمام شاخص‌های فعال باید داده داشته باشند.");
+  e.status="submitted";
+ }else if(action==="return"){
+  if(!can("approve")&&!can("approveUnit"))return alert("مجوز برگشت ندارید.");
+  if(e.status!=="submitted")return alert("فقط ارزیابی ارسال‌شده قابل برگشت است.");
+  const reason=prompt("دلیل برگشت برای اصلاح را وارد کنید:");if(!reason)return;
+  e.status="returned";e.note=(e.note||"")+"\nدلیل برگشت: "+reason;
+ }else if(action==="approve"){
+  if(!can("approve")&&!can("approveUnit"))return alert("مجوز تأیید ندارید.");
+  if(e.status!=="submitted")return alert("فقط ارزیابی ارسال‌شده قابل تأیید است.");
+  if(e.createdBy===current().name)return alert("ثبت‌کننده نمی‌تواند ارزیابی خودش را تأیید کند.");
+  e.status="approved";
+ }else if(action==="reject"){
+  if(!can("approve"))return alert("مجوز رد ندارید.");
+  if(e.status!=="submitted")return alert("فقط ارزیابی ارسال‌شده قابل رد است.");
+  const reason=prompt("دلیل رد را وارد کنید:");if(!reason)return;
+  e.status="rejected";e.note=(e.note||"")+"\nدلیل رد: "+reason;
+ }
+ saveDB();log("تغییر گردش کار",e.id+" → "+e.status);renderPage();
+}
+function renderWorkflow(){
+ const list=db.evaluations.filter(e=>permittedEval(e));
+ return title("گردش کار و تأییدها","ارسال، بررسی، برگشت برای اصلاح و تأیید نهایی")+
+ `<div class="grid">
+ ${["draft","submitted","returned","approved"].map(s=>`<div class="card"><div class="muted">${statusBadge(s)}</div><div class="kpi">${list.filter(e=>e.status===s).length}</div></div>`).join("")}</div>`+
+ table(["واحد","ثبت‌کننده","امتیاز","وضعیت","عملیات"],list.map(e=>{
+ let a="";
+ if(can("evaluations")&&["draft","returned"].includes(e.status))a+=btn("ارسال",`workflowAction('${e.id}','submit')`);
+ if((can("approve")||can("approveUnit"))&&e.status==="submitted")a+=btn("تأیید",`workflowAction('${e.id}','approve')`,"success")+btn("برگشت",`workflowAction('${e.id}','return')`,"secondary");
+ if(can("approve")&&e.status==="submitted")a+=btn("رد",`workflowAction('${e.id}','reject')`,"danger");
+ return [esc(unitName(e.unit)),esc(e.createdBy),scoreText(e),statusBadge(e.status),`<div class="actions">${a||"—"}</div>`];
+ }));
+}
+
+/* -------------------- گزارش و رتبه‌بندی -------------------- */
 
 function renderReports(){
- const results=db.evaluations.map(e=>{
-  const r=calculateResult(e.id);
-  const emp=getEmployee(e.employeeId);
-  return {...r,employee:emp,evaluation:e};
- }).filter(x=>x.employee&&x.score!==null);
- results.sort((a,b)=>b.score-a.score);
-
- return `
- <div class="page-title">
-  <div><h1>گزارش‌ها و رتبه‌بندی</h1><div class="muted">گزارش نتایج ارزیابی کارکنان</div></div>
-  <button class="btn" onclick="exportCSV()">خروجی CSV</button>
- </div>
- <div class="notice">
-  رتبه‌بندی حاضر بر اساس امتیاز محاسبه‌شده در این نسخه است.
-  برای رتبه‌بندی رسمی واحدها باید نوع و قواعد مقایسه واحدهای هم‌نوع نیز در مدل نهایی اعمال شود.
- </div>
- <div class="table-wrap">
- <table><thead><tr><th>رتبه</th><th>نام کارمند</th><th>واحد</th><th>تاریخ ارزیابی</th><th>امتیاز</th><th>سطح عملکرد</th></tr></thead>
- <tbody>${results.length?results.map((r,index)=>`
- <tr>
-  <td>${faNumber(index+1)}</td>
-  <td>${esc(r.employee.name)}</td>
-  <td>${esc(getUnit(r.employee.unitId)?.name||"—")}</td>
-  <td>${esc(r.evaluation.date||"—")}</td>
-  <td>${faNumber(r.score.toFixed(2))}</td>
-  <td>${performanceLevel(r.score)}</td>
- </tr>`).join(""):`<tr><td colspan="6" class="empty">داده کافی برای گزارش وجود ندارد.</td></tr>`}</tbody></table></div>`;
+ const list=db.evaluations.filter(e=>permittedEval(e)&&e.status==="approved").map(e=>({e,score:calc(e).score,group:db.units.find(u=>u.id===e.unit)?.group||""})).filter(x=>x.score!==null);
+ list.sort((a,b)=>b.score-a.score);
+ return title("گزارش‌ها و رتبه‌بندی","رتبه‌بندی صرفاً میان واحدهای هم‌گروه و دارای ارزیابی تأییدشده انجام می‌شود.")+
+ `<div class="toolbar">${btn("چاپ گزارش","window.print()","secondary")}${btn("خروجی CSV","exportCSV('results')","secondary")}</div>`+
+ table(["رتبه در گروه","واحد","گروه مقایسه","امتیاز","درجه","تکمیل داده"],list.map(x=>{
+ const same=list.filter(y=>y.group===x.group&&y.score>x.score).length+1;
+ return [fmt(same),esc(unitName(x.e.unit)),esc(x.group),fmt(x.score),grade(x.score),fmt(calc(x.e).completion)+"٪"];
+ }));
 }
+function grade(s){return s>=90?"عالی":s>=75?"خوب":s>=60?"متوسط":s>=40?"نیازمند بهبود":"ضعیف"}
+
+/* -------------------- مدیریت کاربران و نقش‌ها -------------------- */
+
+function renderUsers(){
+ if(!can("users"))return title("کاربران","دسترسی ندارید.");
+ return title("مدیریت کاربران و نقش‌ها","برای هر کاربر نقش و محدوده سازمانی تعیین کنید.")+
+ `<div class="notice">مدیر سامانه مدیریت حساب‌ها را دارد، اما به امتیازهای محرمانه ارزیابی دسترسی پیش‌فرض ندارد.</div>
+ <div class="toolbar">${btn("افزودن کاربر","userForm()")}</div>`+
+ table(["نام","نام کاربری","نقش","محدوده","وضعیت","عملیات"],db.users.map(u=>[
+ esc(u.name),esc(u.username),esc(roleName(u.role)),u.scope==="*"?"کل سازمان":esc(unitName(u.scope)),u.active===false?"غیرفعال":"فعال",
+ `<div class="actions">${btn("ویرایش",`userForm('${u.id}')`,"secondary")}${btn("حذف",`deleteUser('${u.id}')`,"danger")}</div>`
+ ]));
+}
+function userForm(id=""){
+ if(!requirePermission("users"))return;
+ const u=db.users.find(x=>x.id===id)||{name:"",username:"",password:"",role:"unitExpert",scope:scopeUnits()[0]||"",active:true};
+ openModal("تعریف کاربر",`<div class="formgrid">
+ <div><label>نام نمایشی</label><input id="us_name" value="${esc(u.name)}"></div>
+ <div><label>نام کاربری</label><input id="us_user" value="${esc(u.username)}"></div>
+ <div><label>رمز عبور آزمایشی</label><input id="us_pass" value="${esc(u.password)}"></div>
+ <div><label>نقش</label><select id="us_role">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${u.role===k?"selected":""}>${v}</option>`).join("")}</select></div>
+ <div><label>محدوده سازمانی</label><select id="us_scope"><option value="*">کل سازمان</option>${db.units.map(x=>`<option value="${x.id}" ${u.scope===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ </div><br><button onclick="saveUser('${id}')">ذخیره کاربر</button>`);
+}
+function saveUser(id){
+ const x={id:id||uid("USR"),name:document.getElementById("us_name").value.trim(),username:document.getElementById("us_user").value.trim(),password:document.getElementById("us_pass").value,role:document.getElementById("us_role").value,scope:document.getElementById("us_scope").value,active:true};
+ if(!x.name||!x.username||!x.password){alert("تمام فیلدها الزامی هستند.");return}
+ if(db.users.some(u=>u.username===x.username&&u.id!==id)){alert("نام کاربری تکراری است.");return}
+ if(id)db.users=db.users.map(u=>u.id===id?x:u);else db.users.push(x);
+ saveDB();log("مدیریت کاربر",x.username+" / "+roleName(x.role));closeModal();renderPage();
+}
+function deleteUser(id){
+ if(!requirePermission("users"))return;
+ if(id===db.currentUser)return alert("کاربر واردشده را نمی‌توان حذف کرد.");
+ if(!confirm("کاربر حذف شود؟"))return;
+ db.users=db.users.filter(u=>u.id!==id);saveDB();log("حذف کاربر",id);renderPage();
+}
+
+/* -------------------- ممیزی -------------------- */
+
+function renderAudit(){
+ if(!can("audit"))return title("ممیزی","دسترسی ندارید.");
+ const logs=db.logs.filter(l=>current()?.role==="auditor"||current()?.role==="central"||current()?.role==="admin"||current()?.role==="reviewer"||l.user===current()?.name);
+ return title("سوابق ممیزی","ثبت عملیات مهم کاربران در مرورگر محلی")+
+ table(["زمان","کاربر","عملیات","شرح"],logs.slice(0,300).map(l=>[esc(l.time),esc(l.user),esc(l.action),esc(l.detail)]));
+}
+
+/* -------------------- تنظیمات و پشتیبان‌گیری -------------------- */
 
 function renderSettings(){
- return `
- <div class="page-title"><div><h1>تنظیمات و پشتیبان‌گیری</h1>
- <div class="muted">مدیریت سال ارزیابی و حفاظت از اطلاعات</div></div></div>
-
- <div class="card">
-  <h3>سال ارزیابی</h3>
-  <label>سال شمسی
-   <input id="settingYear" type="number" min="1300" max="1500" value="${db.year}">
-  </label>
-  <button class="btn" style="margin-top:12px" onclick="saveYear()">ذخیره سال</button>
+ if(!can("settings"))return title("تنظیمات","دسترسی ندارید.");
+ return title("پشتیبان‌گیری و تنظیمات","ذخیره یا بازیابی اطلاعات سامانه")+
+ `<div class="card"><b>سال ارزیابی</b><label>سال مبنا</label><input id="yearInput" type="number" value="${db.year}"><br><br>${btn("ذخیره سال","saveYear()")}</div>
+ <div class="card"><b>پشتیبان‌گیری</b><p class="muted">تمام داده‌های محلی سامانه در قالب JSON ذخیره می‌شود.</p>
+ ${btn("دریافت نسخه پشتیبان JSON","backup()")}
+ <hr><label>بازیابی فایل پشتیبان JSON</label><input id="restoreFile" type="file" accept=".json,application/json"><br><br>${btn("بازیابی اطلاعات","restore()","secondary")}
  </div>
-
- <div class="card">
-  <h3>پشتیبان‌گیری از اطلاعات</h3>
-  <p class="muted">تمام کارکنان، واحدها، شاخص‌ها و ارزیابی‌ها در قالب JSON ذخیره می‌شوند.</p>
-  <button class="btn" onclick="backupJSON()">دریافت نسخه پشتیبان</button>
-  <button class="btn btn-secondary" onclick="document.getElementById('restoreInput').click()">بازیابی نسخه پشتیبان</button>
- </div>
-
- <div class="card">
-  <h3>مدیریت داده‌ها</h3>
-  <p class="muted">حذف اطلاعات غیرقابل بازگشت است. پیش از پاک‌سازی حتماً نسخه پشتیبان تهیه کنید.</p>
-  <button class="btn btn-danger" onclick="clearAllData()">پاک‌سازی همه اطلاعات</button>
- </div>
-
- <div class="card">
-  <h3>وضعیت ذخیره‌سازی</h3>
-  <p>ذخیره‌سازی: مرورگر و دستگاه فعلی</p>
-  <p>سال ارزیابی: ${faNumber(db.year)}</p>
-  <p>کارکنان: ${faNumber(db.employees.length)}</p>
-  <p>واحدها: ${faNumber(db.units.length)}</p>
-  <p>شاخص‌ها: ${faNumber(db.indicators.length)}</p>
-  <p>ارزیابی‌ها: ${faNumber(db.evaluations.length)}</p>
- </div>
-
- <div class="footer-note">
-  این نسخه مستقل و محلی است و هنوز دارای سرور مرکزی، ورود امن چندکاربره یا دسترسی شبکه‌ای سازمانی نیست.
- </div>`;
+ <div class="notice">این نسخه داده‌ها را در localStorage همین مرورگر نگهداری می‌کند. پاک شدن داده‌های مرورگر یا استفاده از دستگاه دیگر، اطلاعات را منتقل نمی‌کند.</div>`;
+}
+function saveYear(){if(!requirePermission("settings"))return;db.year=Number(document.getElementById("yearInput").value)||1405;saveDB();log("تغییر سال",db.year);renderPage()}
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ downloadBlob(blob,"mam-backup-"+db.year+".json");
+ log("پشتیبان‌گیری","دریافت JSON");
+}
+function restore(){
+ if(!requirePermission("settings"))return;
+ const f=document.getElementById("restoreFile").files[0];if(!f)return alert("فایل انتخاب نشده است.");
+ const r=new FileReader();
+ r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.users||!x.units||!x.evaluations)throw Error();if(!confirm("اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟"))return;db=x;saveDB();alert("بازیابی انجام شد.");render()}catch(e){alert("فایل پشتیبان معتبر نیست.")}};
+ r.readAsText(f);
 }
 
-</script>
- 
+/* -------------------- ابزارهای عمومی -------------------- */
 
-<script>
-
-/* ابزار نمایش پنجره‌های ثبت و ویرایش */
-function openModal(title,content,onSave){
+function deleteItem(collection,id){
+ const permission=collection==="employees"?"employees":collection==="units"?"units":"indicators";
+ if(!requirePermission(permission))return;
+ if(!confirm("از حذف این رکورد مطمئن هستید؟"))return;
+ db[collection]=db[collection].filter(x=>x.id!==id);
+ saveDB();log("حذف رکورد",collection+" / "+id);renderPage();
+}
+function exportCSV(type){
+ let rows=[];
+ if(type==="employees"){
+  rows=[["کد پرسنلی","نام","سمت","واحد"],...db.employees.filter(e=>current()?.scope==="*"||inScope(e.unit)).map(e=>[e.code,e.name,e.title,unitName(e.unit)])];
+ }else{
+  rows=[["واحد","گروه","امتیاز","درجه"],...db.evaluations.filter(e=>permittedEval(e)&&e.status==="approved").map(e=>[unitName(e.unit),db.units.find(u=>u.id===e.unit)?.group,scoreText(e),grade(calc(e).score||0)])];
+ }
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ downloadBlob(new Blob([csv],{type:"text/csv;charset=utf-8"}),"mam-"+type+".csv");
+ log("خروجی CSV",type);
+}
+function downloadBlob(blob,name){
+ const a=document.createElement("a"),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function openModal(title,html){
  document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalContent").innerHTML=content;
+ document.getElementById("modalBody").innerHTML=html;
  document.getElementById("modal").style.display="flex";
- modalSaveHandler=onSave||null;
 }
+function closeModal(){document.getElementById("modal").style.display="none"}
 
-function closeModal(){
- document.getElementById("modal").style.display="none";
- modalSaveHandler=null;
-}
+/* -------------------- شروع -------------------- */
 
-function saveModal(){
- if(typeof modalSaveHandler==="function"){
-  modalSaveHandler();
- }
-}
-
-function modalButtons(){
- return `<div class="modal-actions">
-  <button class="btn" onclick="saveModal()">ذخیره اطلاعات</button>
-  <button class="btn btn-secondary" onclick="closeModal()">انصراف</button>
- </div>`;
-}
-
-function field(label,name,value="",type="text",extra=""){
- return `<label>${label}
- <input name="${name}" type="${type}" value="${esc(value)}" ${extra}>
- </label>`;
-}
-
-function selectField(label,name,options,value=""){
- return `<label>${label}
- <select name="${name}">
- ${options.map(o=>`<option value="${esc(o.value)}" ${o.value===value?"selected":""}>${esc(o.label)}</option>`).join("")}
- </select></label>`;
-}
-
-function readForm(){
- const data={};
- document.querySelectorAll("#modalContent [name]").forEach(el=>{
-  data[el.name]=el.type==="number"?(el.value===""?null:Number(el.value)):el.value.trim();
- });
- return data;
-}
-
-/* کارکنان */
-function openEmployeeForm(id){
- const old=id?getEmployee(id):null;
- const content=`
- <div class="form-grid">
- ${field("کد پرسنلی","code",old?.code||"")}
- ${field("نام و نام خانوادگی","name",old?.name||"")}
- ${selectField("واحد سازمانی","unitId",[
-  {value:"",label:"انتخاب واحد"},
-  ...db.units.map(u=>({value:u.id,label:u.name}))
- ],old?.unitId||"")}
- ${field("عنوان شغلی","position",old?.position||"")}
- ${field("تاریخ استخدام","hireDate",old?.hireDate||"","text",'placeholder="مثلاً ۱۴۰۲/۰۷/۰۱"')}
- ${selectField("وضعیت", "active",[
-  {value:"true",label:"فعال"},
-  {value:"false",label:"غیرفعال"}
- ],String(old?.active!==false))}
- </div>${modalButtons()}`;
-
- openModal(old?"ویرایش اطلاعات کارمند":"ثبت کارمند جدید",content,()=>{
-  const d=readForm();
-  if(!d.name){alert("نام کارمند الزامی است.");return;}
-  if(d.code&&db.employees.some(e=>e.code===d.code&&e.id!==id)){
-   alert("این کد پرسنلی قبلاً ثبت شده است.");return;
-  }
-  const item={
-   id:old?.id||uid(),
-   code:d.code,
-   name:d.name,
-   unitId:d.unitId,
-   position:d.position,
-   hireDate:d.hireDate,
-   active:d.active==="true"
-  };
-  if(old)db.employees=db.employees.map(e=>e.id===id?item:e);
-  else db.employees.push(item);
-  saveDB();closeModal();renderPage();
- });
-}
-
-function deleteEmployee(id){
- const e=getEmployee(id);
- if(!e)return;
- if(!confirm("کارمند حذف شود؟ سوابق ارزیابی او نیز حذف خواهد شد."))return;
- db.employees=db.employees.filter(x=>x.id!==id);
- db.evaluations=db.evaluations.filter(x=>x.employeeId!==id);
- saveDB();renderPage();
-}
-
-/* واحدهای سازمانی */
-function openUnitForm(id){
- const old=id?getUnit(id):null;
- const content=`
- <div class="form-grid">
- ${field("نام واحد","name",old?.name||"")}
- ${selectField("نوع واحد","type",[
-  {value:"ستادی",label:"ستادی"},
-  {value:"عملیاتی",label:"عملیاتی"},
-  {value:"پشتیبانی",label:"پشتیبانی"},
-  {value:"مدیریتی",label:"مدیریتی"},
-  {value:"سایر",label:"سایر"}
- ],old?.type||"عملیاتی")}
- ${field("ضریب ویژه واحد","coefficient",old?.coefficient??1,"number",'min="0" step="0.01"')}
- </div>
- <p class="muted">ضریب ویژه فعلاً ذخیره می‌شود؛ تا زمان تطبیق فرمول رسمی در امتیاز نهایی اعمال نمی‌شود.</p>
- ${modalButtons()}`;
-
- openModal(old?"ویرایش واحد":"ثبت واحد جدید",content,()=>{
-  const d=readForm();
-  if(!d.name){alert("نام واحد الزامی است.");return;}
-  if(d.coefficient===null||d.coefficient<0){alert("ضریب معتبر وارد کنید.");return;}
-  const item={
-   id:old?.id||uid(),
-   name:d.name,
-   type:d.type,
-   coefficient:d.coefficient
-  };
-  if(old)db.units=db.units.map(x=>x.id===id?item:x);
-  else db.units.push(item);
-  saveDB();closeModal();renderPage();
- });
-}
-
-function deleteUnit(id){
- if(db.employees.some(e=>e.unitId===id)){
-  alert("این واحد دارای کارمند است. ابتدا کارکنان آن را به واحد دیگری منتقل کنید.");
-  return;
- }
- if(!confirm("واحد حذف شود؟"))return;
- db.units=db.units.filter(x=>x.id!==id);
- saveDB();renderPage();
-}
-
-/* شاخص‌های ارزیابی */
-function openIndicatorForm(id){
- const old=id?getIndicator(id):null;
- const content=`
- <div class="form-grid">
- ${field("عنوان شاخص","name",old?.name||"")}
- ${field("دسته‌بندی","category",old?.category||"عمومی")}
- ${field("وزن شاخص (درصد)","weight",old?.weight??10,"number",'min="0" max="100" step="0.01"')}
- ${field("حداقل امتیاز","min",old?.min??0,"number",'step="0.01"')}
- ${field("حداکثر امتیاز","max",old?.max??100,"number",'step="0.01"')}
- </div>
- ${modalButtons()}`;
-
- openModal(old?"ویرایش شاخص":"تعریف شاخص جدید",content,()=>{
-  const d=readForm();
-  if(!d.name){alert("عنوان شاخص الزامی است.");return;}
-  if(d.weight===null||d.weight<0||d.weight>100){
-   alert("وزن باید بین صفر تا ۱۰۰ باشد.");return;
-  }
-  if(d.min===null||d.max===null||d.max<=d.min){
-   alert("دامنه امتیاز معتبر نیست.");return;
-  }
-  const item={
-   id:old?.id||uid(),
-   name:d.name,
-   category:d.category||"عمومی",
-   weight:d.weight,
-   min:d.min,
-   max:d.max
-  };
-  if(old)db.indicators=db.indicators.map(x=>x.id===id?item:x);
-  else db.indicators.push(item);
-  saveDB();closeModal();renderPage();
- });
-}
-
-function deleteIndicator(id){
- if(!confirm("شاخص حذف شود؟ مقادیر ثبت‌شده آن در ارزیابی‌ها نیز حذف خواهند شد."))return;
- db.indicators=db.indicators.filter(x=>x.id!==id);
- db.evaluations=db.evaluations.map(e=>{
-  const scores={...(e.scores||{})};
-  delete scores[id];
-  return {...e,scores};
- });
- saveDB();renderPage();
-}
-
-/* محاسبه امتیاز */
-function calculateResult(evaluationId){
- const e=db.evaluations.find(x=>x.id===evaluationId);
- if(!e)return {score:null,answered:0,total:db.indicators.length};
-
- let weighted=0;
- let totalWeight=0;
- let answered=0;
-
- db.indicators.forEach(ind=>{
-  const raw=e.scores?.[ind.id];
-  if(raw===null||raw===undefined||raw==="")return;
-
-  const value=Number(raw);
-  if(!Number.isFinite(value))return;
-
-  const min=Number(ind.min??0);
-  const max=Number(ind.max??100);
-  if(max<=min)return;
-
-  const normalized=(value-min)/(max-min)*100;
-  const bounded=Math.max(0,Math.min(100,normalized));
-  const weight=Number(ind.weight)||0;
-
-  if(weight<=0)return;
-
-  weighted+=bounded*weight;
-  totalWeight+=weight;
-  answered++;
- });
-
- return {
-  score:totalWeight>0?weighted/totalWeight:null,
-  answered,
-  total:db.indicators.length,
-  weight:totalWeight
- };
-}
-
-function performanceLevel(score){
- if(score>=90)return '<span class="badge green">عالی</span>';
- if(score>=75)return '<span class="badge">خوب</span>';
- if(score>=60)return '<span class="badge orange">متوسط</span>';
- return '<span class="badge red">نیازمند بهبود</span>';
-}
-
-/* فرم ارزیابی */
-function openEvaluationForm(id){
- if(!db.employees.length){
-  alert("ابتدا کارکنان را ثبت کنید.");return;
- }
- if(!db.indicators.length){
-  alert("ابتدا شاخص‌های ارزیابی را تعریف کنید.");return;
- }
-
- const old=id?db.evaluations.find(e=>e.id===id):null;
- const scores=old?.scores||{};
-
- const content=`
- <div class="form-grid">
- ${selectField("کارمند","employeeId",
-  db.employees.filter(e=>e.active!==false).map(e=>({value:e.id,label:e.name+" - "+(e.code||"بدون کد")})),
-  old?.employeeId||"")}
- ${field("تاریخ ارزیابی","date",old?.date||"۱۴۰۵/۰۱/۰۱")}
- ${selectField("دوره ارزیابی","period",[
-  {value:"سه‌ماهه اول",label:"سه‌ماهه اول"},
-  {value:"سه‌ماهه دوم",label:"سه‌ماهه دوم"},
-  {value:"سه‌ماهه سوم",label:"سه‌ماهه سوم"},
-  {value:"سه‌ماهه چهارم",label:"سه‌ماهه چهارم"},
-  {value:"شش‌ماهه اول",label:"شش‌ماهه اول"},
-  {value:"شش‌ماهه دوم",label:"شش‌ماهه دوم"},
-  {value:"سالانه",label:"سالانه"}
- ],old?.period||"سه‌ماهه اول")}
- </div>
- <h3 style="margin-top:22px">امتیاز شاخص‌ها</h3>
- <p class="muted">برای هر شاخص امتیاز را وارد کنید. خالی گذاشتن فیلد به معنی «فاقد داده» است، نه صفر.</p>
- <div class="table-wrap">
- <table><thead><tr><th>شاخص</th><th>وزن</th><th>امتیاز</th></tr></thead>
- <tbody>${db.indicators.map(ind=>`
- <tr>
-  <td>${esc(ind.name)}</td>
-  <td>${faNumber(ind.weight)}٪</td>
-  <td><input type="number" step="any" name="score_${esc(ind.id)}"
-   value="${scores[ind.id]??""}" min="${ind.min}" max="${ind.max}"
-   placeholder="${ind.min} تا ${ind.max}" style="width:120px"></td>
- </tr>`).join("")}</tbody></table></div>
- <div style="margin-top:14px">
- <label>توضیحات ارزیاب</label>
- <textarea name="notes" rows="3" style="width:100%">${esc(old?.notes||"")}</textarea>
- </div>
- ${modalButtons()}`;
-
- openModal(old?"ویرایش ارزیابی":"ثبت ارزیابی جدید",content,()=>{
-  const d=readForm();
-  if(!d.employeeId){alert("انتخاب کارمند الزامی است.");return;}
-  const newScores={};
-  for(const ind of db.indicators){
-   const value=d["score_"+ind.id];
-   if(value===null||value==="")continue;
-   if(!Number.isFinite(value)||value<ind.min||value>ind.max){
-    alert("امتیاز شاخص «"+ind.name+"» خارج از محدوده مجاز است.");
-    return;
-   }
-   newScores[ind.id]=value;
-  }
-  const item={
-   id:old?.id||uid(),
-   employeeId:d.employeeId,
-   date:d.date,
-   period:d.period,
-   notes:d.notes||"",
-   scores:newScores
-  };
-  if(old)db.evaluations=db.evaluations.map(x=>x.id===id?item:x);
-  else db.evaluations.push(item);
-  saveDB();closeModal();renderPage();
- });
-}
-
-function deleteEvaluation(id){
- if(!confirm("این ارزیابی حذف شود؟"))return;
- db.evaluations=db.evaluations.filter(x=>x.id!==id);
- saveDB();renderPage();
-}
-
-/* تنظیمات */
-function saveYear(){
- const year=Number(document.getElementById("settingYear").value);
- if(!Number.isInteger(year)||year<1300||year>1500){
-  alert("سال واردشده معتبر نیست.");return;
- }
- db.year=year;
- saveDB();
- document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumber(year);
- renderPage();
- alert("سال ارزیابی ذخیره شد.");
-}
-
-/* پشتیبان‌گیری و بازیابی */
-function backupJSON(){
- const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="mam-backup-"+db.year+".json";
- a.click();
- URL.revokeObjectURL(url);
-}
-
-document.getElementById("restoreInput").addEventListener("change",async function(){
- const file=this.files[0];
- if(!file)return;
- try{
-  const parsed=JSON.parse(await file.text());
-  if(!parsed||!Array.isArray(parsed.employees)||
-   !Array.isArray(parsed.units)||!Array.isArray(parsed.indicators)||
-   !Array.isArray(parsed.evaluations)){
-   throw new Error("ساختار فایل پشتیبان معتبر نیست.");
-  }
-  if(!confirm("اطلاعات فعلی با محتوای فایل پشتیبان جایگزین شود؟"))return;
-  db={...structuredClone(defaultData),...parsed};
-  saveDB();
-  document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumber(db.year);
-  renderPage();
-  alert("بازیابی اطلاعات انجام شد.");
- }catch(e){
-  alert("خطا در بازیابی: "+e.message);
- }
- this.value="";
-});
-
-function clearAllData(){
- if(!confirm("تمام اطلاعات سامانه پاک شود؟"))return;
- if(!confirm("این عملیات قابل بازگشت نیست. ادامه می‌دهید؟"))return;
- db=structuredClone(defaultData);
- saveDB();
- renderPage();
-}
-
-/* خروجی CSV */
-function exportCSV(){
- const rows=[
-  ["کد پرسنلی","نام کارمند","واحد","تاریخ","دوره","امتیاز"]
- ];
- db.evaluations.forEach(e=>{
-  const emp=getEmployee(e.employeeId);
-  const result=calculateResult(e.id);
-  rows.push([
-   emp?.code||"",
-   emp?.name||"",
-   getUnit(emp?.unitId)?.name||"",
-   e.date||"",
-   e.period||"",
-   result.score===null?"":result.score.toFixed(2)
-  ]);
- });
- const csv="\uFEFF"+rows.map(row=>row.map(v=>
-  '"'+String(v??"").replace(/"/g,'""')+'"'
- ).join(",")).join("\r\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="mam-reports.csv";
- a.click();
- URL.revokeObjectURL(url);
-}
-
-/* کلیک بیرون پنجره برای بستن */
-document.getElementById("modal").addEventListener("click",function(event){
- if(event.target===this)closeModal();
-});
-
-/* اجرای اولیه */
-document.getElementById("yearLabel").textContent="سال ارزیابی "+faNumber(db.year);
-renderPage();
-
-</script>
-
-<style>
-.workflow-summary{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:12px;
- margin-bottom:16px;
-}
-.workflow-box{
- background:white;
- border:1px solid #e2e8f0;
- border-radius:12px;
- padding:16px;
-}
-.workflow-box strong{
- display:block;
- font-size:24px;
- margin-top:9px;
-}
-.workflow-actions{
- display:flex;
- flex-wrap:wrap;
- gap:5px;
-}
-.workflow-actions button{
- padding:7px 9px;
- font-size:11px;
-}
-.status-draft{background:#f1f5f9;color:#475569}
-.status-submitted{background:#dbeafe;color:#1d4ed8}
-.status-approved{background:#dcfce7;color:#166534}
-.status-returned{background:#ffedd5;color:#9a3412}
-.audit-item{
- border-right:3px solid #2563eb;
- padding:9px 13px;
- margin:12px 0;
- background:#f8fafc;
- border-radius:7px;
- line-height:1.9;
-}
-@media(max-width:800px){
- .workflow-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-</style>
-
-<script>
-/* ماژول گردش کار ارزیابی مام */
-
-if(!Array.isArray(db.auditLogs))db.auditLogs=[];
-if(!Array.isArray(db.evaluations))db.evaluations=[];
-
-const workflowStatuses={
- draft:"پیش‌نویس",
- submitted:"ارسال‌شده برای تأیید",
- approved:"تأیید نهایی",
- returned:"برگشت برای اصلاح"
-};
-
-function workflowStatus(status){
- const s=status||"draft";
- const css={
-  draft:"status-draft",
-  submitted:"status-submitted",
-  approved:"status-approved",
-  returned:"status-returned"
- };
- return `<span class="badge ${css[s]||"status-draft"}">${workflowStatuses[s]||"نامشخص"}</span>`;
-}
-
-function auditLog(action,description,evaluationId){
- db.auditLogs.push({
-  id:uid(),
-  action,
-  description,
-  evaluationId:evaluationId||"",
-  date:new Date().toISOString(),
-  actor:"مدیر سامانه - ثبت محلی"
- });
- if(db.auditLogs.length>3000){
-  db.auditLogs=db.auditLogs.slice(-3000);
- }
- saveDB();
-}
-
-function evaluationIsComplete(e){
- if(!e||!getEmployee(e.employeeId)||!db.indicators.length)return false;
-
- return db.indicators.every(ind=>{
-  const value=e.scores?.[ind.id];
-  return value!==undefined&&value!==null&&value!==""&&
-   Number.isFinite(Number(value))&&
-   Number(value)>=ind.min&&Number(value)<=ind.max;
- });
-}
-
-function workflowChange(id,newStatus){
- const e=db.evaluations.find(x=>x.id===id);
- if(!e)return;
-
- const oldStatus=e.status||"draft";
-
- if(oldStatus==="approved"){
-  alert("ارزیابی تأیید نهایی شده است. تغییر مستقیم وضعیت آن مجاز نیست.");
-  return;
- }
-
- if(newStatus==="submitted"){
-  if(!evaluationIsComplete(e)){
-   alert("این ارزیابی ناقص است. تمام شاخص‌ها باید دارای امتیاز معتبر باشند.");
-   return;
-  }
- }
-
- if(newStatus==="approved"&&oldStatus!=="submitted"){
-  alert("فقط ارزیابی ارسال‌شده قابل تأیید است.");
-  return;
- }
-
- if(newStatus==="returned"&&oldStatus!=="submitted"){
-  alert("فقط ارزیابی ارسال‌شده قابل برگشت است.");
-  return;
- }
-
- if(newStatus==="submitted"&&oldStatus!=="draft"&&oldStatus!=="returned"){
-  alert("وضعیت فعلی اجازه ارسال مجدد نمی‌دهد.");
-  return;
- }
-
- const note=prompt(
-  newStatus==="returned"?"دلیل برگشت برای اصلاح را بنویسید:":"توضیحات اقدام (اختیاری):",
-  ""
- );
-
- if(note===null)return;
-
- e.status=newStatus;
- e.workflowNote=note;
- e.workflowUpdatedAt=new Date().toISOString();
-
- if(newStatus==="approved"){
-  e.approvedAt=e.workflowUpdatedAt;
- }
- if(newStatus==="returned"){
-  e.approvedAt=null;
- }
-
- auditLog(
-  "workflow",
-  "تغییر وضعیت از "+(workflowStatuses[oldStatus]||oldStatus)+
-  " به "+workflowStatuses[newStatus]+
-  (note?" | توضیح: "+note:""),
-  id
- );
-
- renderPage();
-}
-
-function workflowEdit(id){
- const e=db.evaluations.find(x=>x.id===id);
- if(e?.status==="approved"){
-  alert("ارزیابی تأیید نهایی شده است. امکان ویرایش مستقیم وجود ندارد.");
-  return;
- }
- openEvaluationForm(id);
-}
-
-function workflowDelete(id){
- const e=db.evaluations.find(x=>x.id===id);
- if(e?.status==="approved"){
-  alert("حذف ارزیابی تأییدشده از این بخش مجاز نیست.");
-  return;
- }
- if(!confirm("ارزیابی حذف شود؟"))return;
- db.evaluations=db.evaluations.filter(x=>x.id!==id);
- auditLog("delete","حذف ارزیابی",id);
- renderPage();
-}
-
-function renderWorkflow(){
- const evaluations=db.evaluations.slice().reverse();
-
- const counts={
-  draft:evaluations.filter(e=>(e.status||"draft")==="draft").length,
-  submitted:evaluations.filter(e=>e.status==="submitted").length,
-  approved:evaluations.filter(e=>e.status==="approved").length,
-  returned:evaluations.filter(e=>e.status==="returned").length
- };
-
- return `
- <div class="page-title">
-  <div>
-   <h1>گردش کار و کنترل ارزیابی‌ها</h1>
-   <div class="muted">مدیریت وضعیت، بررسی و تأیید ارزیابی عملکرد</div>
-  </div>
- </div>
-
- <div class="notice">
-  ارزیابی تا زمان تأیید نهایی در وضعیت قطعی قرار نمی‌گیرد.
-  ارزیابی ناقص امکان ارسال برای تأیید ندارد.
- </div>
-
- <div class="workflow-summary">
-  <div class="workflow-box">
-   <span class="muted">پیش‌نویس</span>
-   <strong>${faNumber(counts.draft)}</strong>
-  </div>
-  <div class="workflow-box">
-   <span class="muted">در انتظار تأیید</span>
-   <strong>${faNumber(counts.submitted)}</strong>
-  </div>
-  <div class="workflow-box">
-   <span class="muted">تأیید نهایی</span>
-   <strong>${faNumber(counts.approved)}</strong>
-  </div>
-  <div class="workflow-box">
-   <span class="muted">برگشت برای اصلاح</span>
-   <strong>${faNumber(counts.returned)}</strong>
-  </div>
- </div>
-
- <div class="card">
-  <h3>فهرست گردش کار ارزیابی‌ها</h3>
-  <div class="table-wrap">
-   <table>
-    <thead>
-     <tr>
-      <th>کارمند</th>
-      <th>دوره</th>
-      <th>تاریخ</th>
-      <th>امتیاز</th>
-      <th>وضعیت</th>
-      <th>کامل بودن</th>
-      <th>عملیات</th>
-     </tr>
-    </thead>
-    <tbody>
-    ${evaluations.length?evaluations.map(e=>{
-     const emp=getEmployee(e.employeeId);
-     const result=calculateResult(e.id);
-     const complete=evaluationIsComplete(e);
-     const status=e.status||"draft";
-
-     let actions="";
-     if(status==="draft"||status==="returned"){
-      actions=`
-       <button class="btn btn-secondary" onclick="workflowEdit('${e.id}')">ویرایش</button>
-       <button class="btn" onclick="workflowChange('${e.id}','submitted')">ارسال برای تأیید</button>
-       <button class="btn btn-danger" onclick="workflowDelete('${e.id}')">حذف</button>`;
-     }else if(status==="submitted"){
-      actions=`
-       <button class="btn" onclick="workflowChange('${e.id}','approved')">تأیید نهایی</button>
-       <button class="btn btn-secondary" onclick="workflowChange('${e.id}','returned')">برگشت برای اصلاح</button>`;
-     }else{
-      actions=`<span class="muted">تأیید شده</span>`;
-     }
-
-     return `<tr>
-      <td>${esc(emp?.name||"کارمند حذف‌شده")}</td>
-      <td>${esc(e.period||"—")}</td>
-      <td>${esc(e.date||"—")}</td>
-      <td>${result.score===null?"—":faNumber(result.score.toFixed(2))}</td>
-      <td>${workflowStatus(status)}</td>
-      <td>${complete?
-       '<span class="badge green">کامل</span>':
-       '<span class="badge orange">ناقص</span>'}</td>
-      <td><div class="workflow-actions">${actions}</div></td>
-     </tr>`;
-    }).join(""):`<tr><td colspan="7" class="empty">ارزیابی ثبت نشده است.</td></tr>`}
-    </tbody>
-   </table>
-  </div>
- </div>
-
- <div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-   <h3>تاریخچه تغییرات</h3>
-   <button class="btn btn-secondary" onclick="exportAuditCSV()">خروجی تاریخچه</button>
-  </div>
-  ${db.auditLogs.length?db.auditLogs.slice().reverse().slice(0,50).map(log=>`
-   <div class="audit-item">
-    <strong>${esc(log.description)}</strong>
-    <div class="muted">${esc(log.actor)} | ${esc(new Date(log.date).toLocaleString("fa-IR"))}</div>
-   </div>
-  `).join(""):`<div class="empty">هنوز رویدادی ثبت نشده است.</div>`}
- </div>`;
-}
-
-function exportAuditCSV(){
- const rows=[["تاریخ","اقدام","توضیحات","شناسه ارزیابی","ثبت‌کننده"]];
- db.auditLogs.forEach(x=>{
-  rows.push([x.date,x.action,x.description,x.evaluationId,x.actor]);
- });
- const csv="\uFEFF"+rows.map(row=>row.map(v=>
-  '"'+String(v??"").replace(/"/g,'""')+'"'
- ).join(",")).join("\r\n");
-
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="mam-audit-history.csv";
- a.click();
- URL.revokeObjectURL(url);
-}
-
-/* ثبت رویداد ایجاد ارزیابی جدید */
-const workflowOriginalOpenEvaluationForm=openEvaluationForm;
-
-openEvaluationForm=function(id){
- const before=db.evaluations.find(e=>e.id===id);
- if(before?.status==="approved"){
-  alert("ارزیابی تأییدشده قابل ویرایش نیست.");
-  return;
- }
- workflowOriginalOpenEvaluationForm(id);
-};
-
-/* ثبت رویداد تغییر اطلاعات ارزیابی */
-const workflowOriginalRenderPage=renderPage;
-
-const workflowNav=document.createElement("button");
-workflowNav.dataset.page="workflow";
-workflowNav.textContent="⇄ گردش کار و تأییدها";
-
-const nav=document.querySelector(".nav");
-if(nav&&!nav.querySelector('[data-page="workflow"]')){
- nav.appendChild(workflowNav);
-}
-
-workflowNav.addEventListener("click",()=>showPage("workflow"));
-
-renderPage=function(){
- if(currentPage==="workflow"){
-  document.getElementById("pageHeading").textContent="گردش کار و تأیید ارزیابی‌ها";
-  document.querySelectorAll(".nav button").forEach(b=>{
-   b.classList.toggle("active",b.dataset.page==="workflow");
-  });
-  document.getElementById("appContent").innerHTML=renderWorkflow();
-  return;
- }
- workflowOriginalRenderPage();
-};
+if(!db.logs)db.logs=[];
+if(!db.periods)db.periods=[];
+saveDB();
+render();
 
 </script>
 </body>
 </html>
-
-</body>
-</html>
-
-
-<script>
-
-/* ابزار خواندن فایل CSV با پشتیبانی از کوتیشن و ویرگول */
-function parseCSV(text){
- const rows=[];
- let row=[];
- let value="";
- let quoted=false;
-
- for(let i=0;i<text.length;i++){
-  const c=text[i];
-  const next=text[i+1];
-
-  if(c==='"'&&quoted&&next==='"'){
-   value+='"';i++;
-  }else if(c==='"'){
-   quoted=!quoted;
-  }else if(c===","&&!quoted){
-   row.push(value);value="";
-  }else if((c==="\n"||c==="\r")&&!quoted){
-   if(c==="\r"&&next==="\n")i++;
-   row.push(value);
-   if(row.some(x=>x.trim()!==""))rows.push(row);
-   row=[];value="";
-  }else{
-   value+=c;
-  }
- }
- row.push(value);
- if(row.some(x=>x.trim()!==""))rows.push(row);
- return rows;
-}
-
-function cleanHeader(value){
- return String(value||"").trim().toLowerCase()
-  .replace(/[\u200c\s_\-]+/g,"");
-}
-
-function findColumn(headers,aliases){
- return headers.findIndex(h=>aliases.includes(cleanHeader(h)));
-}
-
-/* ورود گروهی کارکنان از CSV */
-function importEmployeesCSV(file){
- const reader=new FileReader();
-
- reader.onload=function(){
-  try{
-   const rows=parseCSV(String(reader.result||"").replace(/^\uFEFF/,""));
-   if(rows.length<2)throw new Error("فایل داده‌ای برای ورود ندارد.");
-
-   const headers=rows[0];
-   const nameCol=findColumn(headers,["نام","نامو نامخانوادگی","نامخانوادگی","fullname","name"]);
-   const codeCol=findColumn(headers,["کدپرسنلی","شمارهپرسنلی","کدکارمند","personnelcode","code"]);
-   const unitCol=findColumn(headers,["واحد","واحدسازمانی","نامواحد","unit","unitname"]);
-   const positionCol=findColumn(headers,["سمت","عنوانشغلی","شغل","position","jobtitle"]);
-
-   if(nameCol<0)throw new Error("ستون نام کارمند در فایل پیدا نشد.");
-
-   let added=0,skipped=0;
-
-   rows.slice(1).forEach(row=>{
-    const name=String(row[nameCol]||"").trim();
-    if(!name){skipped++;return;}
-
-    const code=codeCol>=0?String(row[codeCol]||"").trim():"";
-    if(code&&db.employees.some(e=>e.code===code)){
-     skipped++;return;
-    }
-
-    const unitName=unitCol>=0?String(row[unitCol]||"").trim():"";
-    const unit=db.units.find(u=>u.name.trim()===unitName);
-
-    db.employees.push({
-     id:uid(),
-     code,
-     name,
-     unitId:unit?.id||"",
-     position:positionCol>=0?String(row[positionCol]||"").trim():"",
-     hireDate:"",
-     active:true
-    });
-    added++;
-   });
-
-   saveDB();
-   renderPage();
-   alert("ورود اطلاعات انجام شد.\nثبت‌شده: "+added+"\nردشده یا تکراری: "+skipped+
-    "\n\nتوجه: نام واحدها باید با واحدهای تعریف‌شده در سامانه یکسان باشد.");
-  }catch(error){
-   alert("خطا در ورود CSV: "+error.message);
-  }
- };
- reader.readAsText(file,"UTF-8");
-}
-
-/* راهنمای قالب فایل CSV */
-function downloadEmployeeTemplate(){
- const content="\uFEFFکد پرسنلی,نام و نام خانوادگی,واحد,سمت\n1001,نمونه آزمایشی,واحد نمونه,کارشناس";
- const blob=new Blob([content],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="mam-employees-template.csv";
- a.click();
- URL.revokeObjectURL(url);
-}
-
-/* کنترل کیفیت داده‌های سامانه */
-function auditData(){
- const problems=[];
-
- if(!db.units.length)problems.push("هیچ واحد سازمانی تعریف نشده است.");
- if(!db.employees.length)problems.push("هیچ کارمندی ثبت نشده است.");
- if(!db.indicators.length)problems.push("هیچ شاخصی تعریف نشده است.");
-
- const codes=db.employees.map(e=>e.code).filter(Boolean);
- const duplicateCodes=codes.filter((c,i)=>codes.indexOf(c)!==i);
- if(duplicateCodes.length)problems.push("کد پرسنلی تکراری وجود دارد.");
-
- db.employees.forEach(e=>{
-  if(e.unitId&&!getUnit(e.unitId)){
-   problems.push("واحد نامعتبر برای کارمند: "+e.name);
-  }
- });
-
- const totalWeight=db.indicators.reduce((s,i)=>s+number(i.weight),0);
- if(db.indicators.length&&Math.abs(totalWeight-100)>0.01){
-  problems.push("مجموع وزن شاخص‌ها برابر ۱۰۰ نیست. مجموع فعلی: "+totalWeight);
- }
-
- db.evaluations.forEach(e=>{
-  if(!getEmployee(e.employeeId)){
-   problems.push("ارزیابی با کارمند نامعتبر وجود دارد: "+e.id);
-  }
- });
-
- const message=problems.length?
-  "موارد نیازمند بررسی:\n\n"+problems.map((p,i)=>(i+1)+". "+p).join("\n"):
-  "در بررسی‌های پایه، مورد مشخصی پیدا نشد.";
-
- alert(message);
-}
-
-/* چاپ گزارش */
-function printReport(){
- window.print();
-}
-
-/* اضافه کردن نوار ابزار تکمیلی به صفحات */
-const originalRenderPage=renderPage;
-
-renderPage=function(){
- originalRenderPage();
-
- const root=document.getElementById("appContent");
- if(!root)return;
-
- const tools=document.createElement("div");
- tools.className="toolbar";
- tools.style.marginTop="18px";
- tools.innerHTML=`
-  <button class="btn btn-secondary" onclick="auditData()">بررسی کیفیت داده‌ها</button>
-  <button class="btn btn-secondary" onclick="printReport()">چاپ صفحه</button>
-  <button class="btn btn-secondary" onclick="backupJSON()">پشتیبان‌گیری سریع</button>
-  ${currentPage==="employees"?`
-   <button class="btn btn-secondary" onclick="document.getElementById('employeeCSVFile').click()">ورود کارکنان از CSV</button>
-   <button class="btn btn-secondary" onclick="downloadEmployeeTemplate()">دریافت قالب CSV</button>
-   <input id="employeeCSVFile" type="file" accept=".csv,text/csv" hidden
-    onchange="if(this.files[0])importEmployeesCSV(this.files[0]);this.value=''">
-  `:""}
- `;
- root.appendChild(tools);
-};
-
-/* تنظیمات چاپ */
-const printStyle=document.createElement("style");
-printStyle.textContent=`
-@media print{
- body{background:white!important}
- .sidebar,.topbar,.toolbar,.btn,.modal-bg{display:none!important}
- .app,.main{display:block!important;width:100%!important}
- .container{padding:0!important;max-width:none!important}
- .card,.table-wrap{break-inside:avoid;border:1px solid #ddd!important}
- table{width:100%!important}
- th,td{font-size:10px!important;padding:7px!important}
- .page-title{margin-bottom:10px}
-}
-`;
-document.head.appendChild(printStyle);
-
-/* راه‌اندازی مجدد با نوار ابزار جدید */
-renderPage();
-
-</script>
-
-
