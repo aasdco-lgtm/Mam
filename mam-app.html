@@ -1,1 +1,290 @@
 
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مام | سامانه جامع ارزیابی عملکرد</title>
+<style>
+:root {
+ --navy:#172b4d;
+ --blue:#2563eb;
+ --teal:#0d9488;
+ --bg:#f3f6fb;
+ --white:#fff;
+ --text:#1e293b;
+ --muted:#64748b;
+ --border:#e2e8f0;
+ --green:#16a34a;
+ --orange:#d97706;
+ --red:#dc2626;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Tahoma,Arial,sans-serif;
+ font-size:14px;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;
+ background:var(--navy);
+ color:white;
+ padding:22px 14px;
+ flex-shrink:0;
+}
+.logo{
+ font-size:25px;
+ font-weight:bold;
+ padding:10px;
+}
+.logo small{
+ display:block;
+ font-size:11px;
+ color:#a9bdd9;
+ font-weight:normal;
+ margin-top:8px;
+}
+.nav{margin-top:30px}
+.nav button{
+ display:block;
+ width:100%;
+ text-align:right;
+ color:#d5e0ef;
+ background:transparent;
+ border:0;
+ border-radius:8px;
+ padding:13px;
+ margin-bottom:5px;
+}
+.nav button:hover,.nav button.active{
+ background:#30496c;
+ color:white;
+}
+.main{flex:1;min-width:0}
+.topbar{
+ background:white;
+ padding:20px 28px;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.topbar h2{margin:0;font-size:18px}
+.container{padding:25px;max-width:1500px;margin:auto}
+.page-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:22px;
+}
+.page-title h1{font-size:21px;margin:0 0 7px}
+.muted{color:var(--muted);font-size:12px}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:15px;
+}
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:13px;
+ padding:19px;
+ margin-bottom:15px;
+}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-number{font-size:28px;font-weight:bold;margin:12px 0}
+.btn{
+ background:var(--blue);
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:10px 15px;
+}
+.btn-secondary{
+ background:#e8eef8;
+ color:#29415f;
+}
+.btn-danger{
+ background:#fff0f0;
+ color:var(--red);
+}
+.toolbar{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-bottom:15px;
+}
+input,select,textarea{
+ border:1px solid #d5deea;
+ border-radius:8px;
+ padding:10px;
+ background:white;
+ color:var(--text);
+}
+input:focus,select:focus,textarea:focus{
+ outline:2px solid #bfdbfe;
+ border-color:var(--blue);
+}
+.table-wrap{
+ overflow:auto;
+ background:white;
+ border:1px solid var(--border);
+ border-radius:12px;
+}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{
+ text-align:right;
+ padding:13px;
+ border-bottom:1px solid var(--border);
+ font-size:12px;
+}
+th{background:#f8fafc;color:#475569}
+tr:last-child td{border-bottom:0}
+.badge{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:20px;
+ font-size:11px;
+ background:#e0f2fe;
+ color:#0369a1;
+}
+.badge.green{background:#dcfce7;color:#15803d}
+.badge.orange{background:#fef3c7;color:#92400e}
+.badge.red{background:#fee2e2;color:#b91c1c}
+.empty{
+ text-align:center;
+ padding:30px;
+ color:var(--muted);
+}
+.grid-two{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
+}
+.progress{
+ height:9px;
+ background:#edf2f7;
+ border-radius:20px;
+ overflow:hidden;
+}
+.progress span{
+ display:block;
+ height:100%;
+ background:linear-gradient(90deg,#2563eb,#0d9488);
+}
+.modal-bg{
+ position:fixed;
+ inset:0;
+ background:#0f172a99;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+ z-index:20;
+}
+.modal{
+ background:white;
+ border-radius:15px;
+ padding:23px;
+ width:min(650px,100%);
+ max-height:90vh;
+ overflow:auto;
+}
+.modal h3{margin-top:0}
+.form-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.form-grid label{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ font-size:12px;
+ color:#475569;
+}
+.modal-actions{
+ display:flex;
+ gap:8px;
+ margin-top:18px;
+}
+.notice{
+ background:#eff6ff;
+ border:1px solid #dbeafe;
+ border-radius:9px;
+ padding:12px;
+ color:#38577b;
+ font-size:12px;
+ line-height:2;
+ margin-bottom:15px;
+}
+.footer-note{
+ color:var(--muted);
+ font-size:11px;
+ line-height:2;
+ margin-top:20px;
+}
+@media(max-width:900px){
+ .app{display:block}
+ .sidebar{width:100%;padding:12px}
+ .logo{display:inline-block}
+ .logo small{display:none}
+ .nav{display:flex;overflow:auto;margin-top:10px}
+ .nav button{white-space:nowrap;width:auto}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .container{padding:15px}
+}
+@media(max-width:550px){
+ .cards,.grid-two,.form-grid{grid-template-columns:1fr}
+ .page-title{align-items:flex-start;flex-direction:column}
+ .topbar{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">
+  مام
+  <small>سامانه جامع مدیریت ارزیابی عملکرد</small>
+ </div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard">▦ داشبورد مدیریتی</button>
+  <button data-page="employees">♙ مدیریت کارکنان</button>
+  <button data-page="units">▤ واحدهای سازمانی</button>
+  <button data-page="indicators">◎ شاخص‌های ارزیابی</button>
+  <button data-page="evaluations">✓ ارزیابی عملکرد</button>
+  <button data-page="reports">▥ گزارش‌ها و رتبه‌بندی</button>
+  <button data-page="settings">⚙ تنظیمات و پشتیبان‌گیری</button>
+ </nav>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <h2 id="pageHeading">داشبورد مدیریتی</h2>
+  <span id="yearLabel">سال ارزیابی ۱۴۰۵</span>
+ </header>
+ <div class="container" id="appContent">
+  <div class="empty">سامانه در حال آماده‌سازی است...</div>
+ </div>
+</main>
+</div>
+
+<div class="modal-bg" id="modal">
+ <div class="modal">
+  <h3 id="modalTitle"></h3>
+  <div id="modalContent"></div>
+ </div>
+</div>
+
+<input type="file" id="restoreInput" accept=".json" hidden>
+</body>
+</html>
